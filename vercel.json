@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "! git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . ':!docs' ':!.claude' ':!.github' ':(exclude,glob)*.md' || exit 1",
+  "git": {
+    "deploymentEnabled": {
+      "docs/**": false,
+      "chore/sync-agent-rules-*": false
+    }
+  }
+}

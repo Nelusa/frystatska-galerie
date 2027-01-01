@@ -30,6 +30,12 @@ zavolá a přijde se podívat.
 | Hosting | Vercel, změna na `main` jde rovnou na web |
 | Testy | Node test runner, kontrola běží u každého pull requestu |
 
+Změna jen v dokumentaci, pravidlech pro agenty nebo CI (`docs/`, `.claude/`, `.github/` a `*.md` v
+kořeni) se na Vercelu nesestavuje (`ignoreCommand` ve `vercel.json`): nasazení skončí jako Canceled
+a web běží dál v poslední verzi. Větve `docs/…` a `chore/sync-agent-rules-…` nedostanou ani zkušební
+adresu. Nové nasazení beze změny kódu, třeba po úpravě proměnné, spusť přes Redeploy u posledního
+nasazení ve stavu Ready. U zrušeného by se přeskočilo znovu.
+
 ## Jak to spustit
 
 ```bash
