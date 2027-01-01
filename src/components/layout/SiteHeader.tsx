@@ -2,41 +2,25 @@
 
 import { useState } from "react"
 
-import { Menu, Palette, Wine, Gift, Phone, Info, Heart, Images } from "lucide-react"
+import { Amphora, Menu, Palette, Wine, Gift, Phone, Info, Heart, Images } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet"
 import { Text } from "@/components/ui/text"
+import { categories, productTypes, type ProductType } from "@/config/categories"
 import { useFavorites } from "@/lib/useFavorites"
 
 
-const mainNavItems = [
-  {
-    title: "Obrazy",
-    href: "/artworks",
-    icon: Palette,
-    description: "Originální obrazy od českých umělců"
-  },
-  {
-    title: "Keramika",
-    href: "/ceramics",
-    icon: Wine,
-    description: "Ručně vyráběná keramika a porcelán"
-  },
-  {
-    title: "Sklo",
-    href: "/glass",
-    icon: Wine,
-    description: "Tradiční české sklo a křišťál"
-  },
-  {
-    title: "Dárkové předměty",
-    href: "/gifts",
-    icon: Gift,
-    description: "Dárky pro každou příležitost"
-  },
+const categoryNavItems = {
+  artwork: { icon: Palette, description: "Originální obrazy od českých umělců" },
+  ceramics: { icon: Amphora, description: "Ručně vyráběná keramika a porcelán" },
+  glass: { icon: Wine, description: "Tradiční české sklo a křišťál" },
+  gifts: { icon: Gift, description: "Dárky pro každou příležitost" },
+}
+
+const pageNavItems = [
   {
     title: "O nás",
     href: "/about",
@@ -57,7 +41,16 @@ const mainNavItems = [
   },
 ]
 
-export function SiteHeader() {
+interface SiteHeaderProps {
+  /** Only these categories get a link, an empty one would lead nowhere. */
+  filledCategories?: readonly ProductType[]
+}
+
+export function SiteHeader({ filledCategories = productTypes }: SiteHeaderProps) {
+  const mainNavItems = [
+    ...filledCategories.map(type => ({ ...categories[type], ...categoryNavItems[type] })),
+    ...pageNavItems,
+  ]
   const [menuOpen, setMenuOpen] = useState(false)
   const { favorites, isLoaded } = useFavorites()
   const pathname = usePathname()
@@ -141,7 +134,9 @@ export function SiteHeader() {
                     href="/"
                     onClick={() => setMenuOpen(false)}
                     className="flex items-center space-x-2">
-                    <Text variant="h4">Fryštátská Galerie</Text>
+                    <Text
+                      as="span"
+                      variant="h4">Fryštátská galerie</Text>
                   </Link>
                 </div>
                 <nav className="flex flex-col gap-1 p-4">

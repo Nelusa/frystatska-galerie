@@ -72,7 +72,7 @@ export default function AboutPage() {
                 as="h1"
                 variant="hero"
                 className="mb-4 tracking-tighter">
-                O Fryštátské Galerii
+                O Fryštátské galerii
               </Text>
               <Text
                 variant="description"
@@ -88,7 +88,7 @@ export default function AboutPage() {
                   width={800}
                   height={450}
                   src="/gallery/gallery-1.jpg"
-                  alt="Fryštátská Galerie - interiér s obrazy a keramikou"
+                  alt="Roh Fryštátské galerie s obrazy v rámech a keramikou na policích"
                   className="w-full h-full object-cover"
                   priority
                 />
@@ -102,7 +102,7 @@ export default function AboutPage() {
             <div className="grid lg:grid-cols-2 gap-12">
               <Card>
                 <CardHeader>
-                  <CardTitle>Náš příběh</CardTitle>
+                  <CardTitle as="h2">Náš příběh</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-6">
@@ -110,7 +110,7 @@ export default function AboutPage() {
                       variant="body1"
                       color="neutral"
                       className="leading-relaxed">
-                      Fryštátská Galerie vznikla z lásky k umění a touhy přinést krásu do srdce Karviné.
+                      Fryštátská galerie vznikla z lásky k umění a touhy přinést krásu do srdce Karviné.
                       Jako rodinná galerie se zaměřujeme na prezentaci a prodej originálních děl od místních umělců.
                     </Text>
                     <Text
@@ -123,6 +123,7 @@ export default function AboutPage() {
                     <div className="flex items-center space-x-2 text-primary">
                       <Heart className="w-5 h-5" />
                       <Text
+                        as="p"
                         variant="h5"
                         color="primary"
                         className="font-semibold">Vedoucí galerie: Monika Letochová</Text>
@@ -133,7 +134,7 @@ export default function AboutPage() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Naše hodnoty</CardTitle>
+                  <CardTitle as="h2">Naše hodnoty</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-6">
@@ -206,7 +207,9 @@ export default function AboutPage() {
                           icon={offering.icon}
                           size={IconCircleSize.Lg}
                           className="mx-auto" />
-                        <Text variant="h4">{offering.title}</Text>
+                        <Text
+                          as="h3"
+                          variant="h4">{offering.title}</Text>
                         <Text
                           variant="body1"
                           color="neutral">{offering.description}</Text>
@@ -257,7 +260,7 @@ export default function AboutPage() {
                   width={400}
                   height={400}
                   src="/gallery/gallery-2.jpg"
-                  alt="Fryštátská Galerie - výstavní prostory"
+                  alt="Moderní obrazy a keramika ve Fryštátské galerii"
                   className="w-full h-full object-cover"
                 />
               </div>

@@ -4,11 +4,14 @@ import Image from "next/image"
 import Link from "next/link"
 
 import { Badge } from "@/app/hooks/badge"
+import { ContactActions } from "@/components/shared"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { FavoriteButton } from "@/components/ui/favorite-button"
 import { Text } from "@/components/ui/text"
-import { urlFor, formatPrice, SanityImage, AllProducts, getCategoryUrl } from "@/lib/sanity"
+import { getShortOpeningHours } from "@/config/businessInfo"
+import { getSubcategoryLabel } from "@/config/categories"
+import { urlFor, formatPrice, getSavings, SanityImage, AllProducts, getCategoryUrl } from "@/lib/sanity"
 import { hasSanityImage } from "@/lib/sanityImage"
 
 interface ProductDetailPageProps {
@@ -16,7 +19,8 @@ interface ProductDetailPageProps {
   relatedProducts: AllProducts[]
   breadcrumbItems: Array<{ label: string; href?: string }>
   productTypeConfig: {
-    name: string
+    title: string
+    relatedTitle: string
     icon: ComponentType<SVGProps<SVGSVGElement>>
     features?: Array<{
       icon: ComponentType<SVGProps<SVGSVGElement>>
@@ -37,7 +41,9 @@ export function ProductDetailPage({
                                     breadcrumbItems,
                                     productTypeConfig
                                   }: ProductDetailPageProps) {
-  const { name, icon: Icon, features = [], detailFields = [] } = productTypeConfig
+  const { title, relatedTitle, icon: Icon, features = [], detailFields = [] } = productTypeConfig
+  const savings = getSavings(product)
+  const isSold = product.inStock === false
 
   return (
       <div className="container px-4 md:px-6 py-8">
@@ -76,7 +82,9 @@ export function ProductDetailPage({
                   <div className="w-full h-full min-h-[400px] bg-gradient-to-br from-purple-50 to-purple-100 flex items-center justify-center">
                     <div className="text-center text-muted-foreground">
                       <Icon className="h-24 w-24 mx-auto mb-4 opacity-50" />
-                      <Text variant="h5">{product.title}</Text>
+                      <Text
+                        as="p"
+                        variant="h5">{product.title}</Text>
                     </div>
                   </div>
               )}
@@ -85,7 +93,7 @@ export function ProductDetailPage({
                 {product.featured && (
                     <Badge variant="secondary">Doporučeno</Badge>
                 )}
-                {product.inStock === false && (
+                {isSold && (
                     <Badge variant="destructive">Prodáno</Badge>
                 )}
               </div>
@@ -121,7 +129,7 @@ export function ProductDetailPage({
                   <Badge
                     variant="outline"
                     className="text-xs">
-                    {product.subcategory || name}
+                    {product.subcategory ? getSubcategoryLabel(product.subcategory) : title}
                   </Badge>
                   <Icon className="h-4 w-4 text-primary" />
                 </div>
@@ -134,12 +142,14 @@ export function ProductDetailPage({
                 />
               </div>
               <Text
+                as="h1"
                 variant="h2"
                 className="tracking-tight mb-2">
                 {product.title}
               </Text>
               {product.artist && (
                   <Text
+                    as="p"
                     variant="h5"
                     color="neutral">
                     {product.artist}
@@ -150,12 +160,14 @@ export function ProductDetailPage({
             <div className="space-y-2">
               <div className="flex items-center gap-4">
                 <Text
+                  as="p"
                   variant="h2"
                   className="font-bold">
                   {formatPrice(product.price)}
                 </Text>
-                {product.originalPrice && product.originalPrice > product.price && (
+                {savings > 0 && (
                     <Text
+                      as="p"
                       variant="h5"
                       color="neutral"
                       className="line-through">
@@ -163,18 +175,38 @@ export function ProductDetailPage({
                     </Text>
                 )}
               </div>
-              {product.originalPrice && product.originalPrice > product.price && (
+              {savings > 0 && (
                   <Text
                     variant="body2"
-                    color="success"
-                    className="font-medium">
-                    Ušetříte {formatPrice(product.originalPrice - product.price)}
+                    className="font-medium text-success-800">
+                    Ušetříte {formatPrice(savings)}
                   </Text>
               )}
             </div>
 
+            <section
+              aria-labelledby="inquiry-title"
+              className="space-y-3 rounded-lg border bg-card p-5">
+              <Text
+                id="inquiry-title"
+                as="h2"
+                variant="h5">
+                {isSold ? "Tohle dílo už je prodané" : "Máte o dílo zájem?"}
+              </Text>
+              <Text
+                variant="body2"
+                color="neutral">
+                {isSold
+                  ? "Zavolejte nám, rádi poradíme, co podobného v galerii máme."
+                  : "Zavolejte nám a domluvte si prohlídku nebo rezervaci."}
+                {" "}Jsme tu {getShortOpeningHours()}.
+              </Text>
+              <ContactActions subject={product.title} />
+            </section>
+
             <div>
               <Text
+                as="h2"
                 variant="h5"
                 className="mb-2">Popis</Text>
               <Text
@@ -187,7 +219,9 @@ export function ProductDetailPage({
 
             {detailFields.length > 0 && (
                 <div className="space-y-4">
-                  <Text variant="h5">Specifikace</Text>
+                  <Text
+                    as="h2"
+                    variant="h5">Specifikace</Text>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {detailFields.map((field, index) => {
                       const FieldIcon = field.icon
@@ -200,10 +234,12 @@ export function ProductDetailPage({
                             className="flex items-center gap-3 p-3 rounded-lg border bg-card shadow-sm">
                             <FieldIcon className="h-5 w-5 text-primary" />
                             <div>
-                              <Text variant="label">{field.label}</Text>
+                              <Text
+                                as="p"
+                                variant="label">{field.label}</Text>
                               <Text
                                 variant="body2"
-                                color="neutral">{String(value)}</Text>
+                                color="neutral">{value === true ? "Ano" : String(value)}</Text>
                             </div>
                           </div>
                       )
@@ -218,7 +254,9 @@ export function ProductDetailPage({
         {relatedProducts.length > 0 && (
             <div className="mt-16">
               <div className="flex items-center justify-between mb-8">
-                <Text variant="h3">Podobné {name.toLowerCase()}</Text>
+                <Text
+                  as="h2"
+                  variant="h3">{relatedTitle}</Text>
               </div>
 
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -271,7 +309,9 @@ export function ProductDetailPage({
                         <div className="w-12 h-12 rounded-full flex items-center justify-center mx-auto bg-secondary/30">
                           <FeatureIcon className="h-6 w-6 text-primary" />
                         </div>
-                        <Text variant="h5">{feature.title}</Text>
+                        <Text
+                          as="h3"
+                          variant="h5">{feature.title}</Text>
                         <Text
                           variant="body2"
                           color="neutral">

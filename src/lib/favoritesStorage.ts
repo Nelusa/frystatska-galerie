@@ -7,7 +7,7 @@ export interface FavoriteProduct {
   title: string
   slug: { current: string }
   image?: SanityImage | null
-  price: number
+  price?: number | null
   artist?: string | null
   inStock?: boolean
   description?: string
@@ -32,14 +32,14 @@ export function parseFavorites(raw: string | null): FavoriteProduct[] {
       if (!item || typeof item !== "object") return false
       const valid = typeof item._id === "string" && item._id.length > 0 &&
         typeof item.title === "string" && typeof item.slug?.current === "string" &&
-        item.slug.current.length > 0 && typeof item.price === "number" && Number.isFinite(item.price) &&
+        item.slug.current.length > 0 &&
         ["artwork", "ceramics", "glass", "gifts"].includes(item._type) &&
         (item.artist == null || typeof item.artist === "string") &&
         (item.image == null || hasSanityImage(item.image)) &&
         [item.description, item.dimensions, item.material, item.subcategory, item.technique].every(
           value => value == null || typeof value === "string",
         ) &&
-        [item.originalPrice, item.year].every(value => value == null || Number.isFinite(value)) &&
+        [item.price, item.originalPrice, item.year].every(value => value == null || Number.isFinite(value)) &&
         [item.inStock, item.featured].every(value => value == null || typeof value === "boolean")
       if (!valid || seen.has(item._id)) return false
       seen.add(item._id)

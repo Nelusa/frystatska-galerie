@@ -1,6 +1,8 @@
 import { createClient } from "@sanity/client"
 import imageUrlBuilder from "@sanity/image-url"
 
+import { productTypes, type ProductType } from "@/config/categories"
+
 import type { SanityImageSource } from "@sanity/image-url/lib/types/types"
 
 // ========== SANITY KLIENT ==========
@@ -109,7 +111,7 @@ export interface BaseArtwork {
   description: string
   image: SanityImage
   gallery?: SanityImage[]
-  price: number
+  price?: number | null
   originalPrice?: number
   artist?: string
   technique?: string
@@ -222,6 +224,9 @@ export const queries = {
       ${productFields}
     }
   `,
+  filledCategories: `
+    array::unique(*[_type in ["artwork", "ceramics", "glass", "gifts"] && published == true && defined(slug.current) && slug.current != ""]._type)
+  `,
   featuredProducts: `
     *[_type in ["artwork", "ceramics", "glass", "gifts"] && featured == true && published == true && defined(slug.current) && slug.current != ""]
     | order(_createdAt desc) {
@@ -308,6 +313,17 @@ export const queries = {
 export async function getAllProducts(): Promise<AllProducts[]> {
   return client.fetch(queries.allProducts)
 }
+/** Categories that have something to show. The website never links to the empty ones. */
+export async function getFilledCategories(): Promise<ProductType[]> {
+  try {
+    const filled: unknown = await client.fetch(queries.filledCategories)
+    const types = productTypes.filter(type => Array.isArray(filled) && filled.includes(type))
+    return types.length > 0 ? types : [...productTypes]
+  } catch {
+    // The header is on every page, so an unreachable CMS must not take the whole website down.
+    return [...productTypes]
+  }
+}
 export async function getProductsByType(type: string): Promise<AllProducts[]> {
   return client.fetch(queries.productsByType, { type })
 }
@@ -350,13 +366,24 @@ export async function searchProducts(searchTerm: string): Promise<AllProducts[]>
 
 // ========== HELPER FUNKCE ==========
 
-export function formatPrice(price: number): string {
+function hasPrice(price?: number | null): price is number {
+  return typeof price === "number" && price > 0
+}
+
+/** A missing or zero price means it has not been set yet, not that the piece is free. */
+export function formatPrice(price?: number | null): string {
+  if (!hasPrice(price)) return "Cena na dotaz"
   return new Intl.NumberFormat("cs-CZ", {
     style: "currency",
     currency: "CZK",
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(price)
+}
+
+/** How much the customer saves, 0 when there is no real discount. */
+export function getSavings({ price, originalPrice }: { price?: number | null; originalPrice?: number | null }): number {
+  return hasPrice(price) && hasPrice(originalPrice) && originalPrice > price ? originalPrice - price : 0
 }
 
 export function truncateText(text: string, maxLength: number): string {

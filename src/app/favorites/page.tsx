@@ -89,6 +89,7 @@ export default function FavoritesPage() {
         <div className="text-center py-16">
           <Heart className="h-16 w-16 text-muted-foreground/30 mx-auto mb-4" />
           <Text
+            as="h2"
             variant="h4"
             className="mb-2">Žádné oblíbené produkty</Text>
           <Text
@@ -106,6 +107,7 @@ export default function FavoritesPage() {
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <h2 className="sr-only">Uložená díla</h2>
           {favorites.map((product) => (
             <ProductCard
               key={product._id}

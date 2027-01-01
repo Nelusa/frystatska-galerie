@@ -31,9 +31,9 @@ CardHeader.displayName = "CardHeader"
 
 const CardTitle = forwardRef<
   HTMLParagraphElement,
-  HTMLAttributes<HTMLHeadingElement>
->(({ className, ...props }, ref) => (
-  <h3
+  HTMLAttributes<HTMLHeadingElement> & { as?: "h2" | "h3" }
+>(({ className, as: Heading = "h3", ...props }, ref) => (
+  <Heading
     ref={ref}
     className={cn(
       "text-2xl font-semibold leading-none tracking-tight",

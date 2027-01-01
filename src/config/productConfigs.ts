@@ -20,7 +20,8 @@ import {
 
 export const productTypeConfigs = {
   artwork: {
-    name: "obrazy",
+    title: "Obrazy",
+    relatedTitle: "Další obrazy",
     icon: Palette,
     detailFields: [
       { icon: Paintbrush, label: "Technika", field: "technique" },
@@ -47,7 +48,8 @@ export const productTypeConfigs = {
     ]
   },
   ceramics: {
-    name: "keramika",
+    title: "Keramika",
+    relatedTitle: "Další keramika",
     icon: Package,
     detailFields: [
       { icon: Thermometer, label: "Materiál", field: "material" },
@@ -74,7 +76,8 @@ export const productTypeConfigs = {
     ]
   },
   glass: {
-    name: "sklo",
+    title: "Sklo",
+    relatedTitle: "Další sklo",
     icon: Wine,
     detailFields: [
       { icon: Sparkles, label: "Typ skla", field: "material" },
@@ -106,7 +109,8 @@ export const productTypeConfigs = {
     ]
   },
   gifts: {
-    name: "darkove-predmety",
+    title: "Dárkové předměty",
+    relatedTitle: "Další dárkové předměty",
     icon: Gift,
     detailFields: [
       { icon: Package, label: "Materiál", field: "material" },
