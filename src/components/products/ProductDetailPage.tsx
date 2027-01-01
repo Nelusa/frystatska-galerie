@@ -4,12 +4,11 @@ import Image from "next/image"
 import Link from "next/link"
 
 import { Badge } from "@/app/hooks/badge"
-import { ContactActions } from "@/components/shared"
+import { ContactActions, OpenHoursSentence } from "@/components/shared"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { FavoriteButton } from "@/components/ui/favorite-button"
 import { Text } from "@/components/ui/text"
-import { getShortOpeningHours } from "@/config/businessInfo"
 import { getSubcategoryLabel } from "@/config/categories"
 import { urlFor, formatPrice, getSavings, SanityImage, AllProducts, getCategoryUrl } from "@/lib/sanity"
 import { hasSanityImage } from "@/lib/sanityImage"
@@ -44,6 +43,9 @@ export function ProductDetailPage({
   const { title, relatedTitle, icon: Icon, features = [], detailFields = [] } = productTypeConfig
   const savings = getSavings(product)
   const isSold = product.inStock === false
+  const details = detailFields
+    .map(({ field, ...detail }) => ({ ...detail, value: ((product as unknown) as Record<string, unknown>)[field] }))
+    .filter(({ value }) => value)
 
   return (
       <div className="container px-4 md:px-6 py-8">
@@ -200,35 +202,33 @@ export function ProductDetailPage({
                 {isSold
                   ? "Zavolejte nám, rádi poradíme, co podobného v galerii máme."
                   : "Zavolejte nám a domluvte si prohlídku nebo rezervaci."}
-                {" "}Jsme tu {getShortOpeningHours()}.
+                <OpenHoursSentence />
               </Text>
               <ContactActions subject={product.title} />
             </section>
 
-            <div>
-              <Text
-                as="h2"
-                variant="h5"
-                className="mb-2">Popis</Text>
-              <Text
-                variant="body1"
-                color="neutral"
-                className="leading-relaxed whitespace-pre-line">
-                {product.description}
-              </Text>
-            </div>
+            {product.description && (
+                <div>
+                  <Text
+                    as="h2"
+                    variant="h5"
+                    className="mb-2">Popis</Text>
+                  <Text
+                    variant="body1"
+                    color="neutral"
+                    className="leading-relaxed whitespace-pre-line">
+                    {product.description}
+                  </Text>
+                </div>
+            )}
 
-            {detailFields.length > 0 && (
+            {details.length > 0 && (
                 <div className="space-y-4">
                   <Text
                     as="h2"
                     variant="h5">Specifikace</Text>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {detailFields.map((field, index) => {
-                      const FieldIcon = field.icon
-                      const value = ((product as unknown) as Record<string, unknown>)[field.field]
-                      if (!value) return null
-
+                    {details.map(({ icon: FieldIcon, label, value }, index) => {
                       return (
                           <div
                             key={index}
@@ -237,7 +237,7 @@ export function ProductDetailPage({
                             <div>
                               <Text
                                 as="p"
-                                variant="label">{field.label}</Text>
+                                variant="label">{label}</Text>
                               <Text
                                 variant="body2"
                                 color="neutral">{value === true ? "Ano" : String(value)}</Text>

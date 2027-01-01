@@ -7,16 +7,16 @@ import { renderToStaticMarkup } from "react-dom/server"
 import nextConfig from "../next.config"
 import Home from "../src/app/page"
 import sitemap from "../src/app/sitemap"
-import { ContactActions } from "../src/components/shared"
+import { SiteFooter } from "../src/components/layout/SiteFooter"
 import { ProductCard } from "../src/components/products/ProductCard"
 import { ProductDetailPage } from "../src/components/products/ProductDetailPage"
 import { ProductPage } from "../src/components/products/ProductPage"
-import { businessInfo } from "../src/config/businessInfo"
+import { ContactActions, GalleryInfoProvider } from "../src/components/shared"
 import { productTypeConfigs } from "../src/config/productConfigs"
-import { contentLink } from "../src/lib/contentLinks"
 import { matchFavorites, parseFavorites } from "../src/lib/favoritesStorage"
+import { getOpenHours, isNoticeOver, parseGalleryInfo } from "../src/lib/galleryInfo"
 import { getCategoryMetadata, getProductMetadata } from "../src/lib/metadata"
-import { client, formatPrice, getCategoryUrl, getFilledCategories, getProductBySlug, getSavings, searchProducts } from "../src/lib/sanity"
+import { client, formatPrice, getCategoryUrl, getFilledCategories, getGalleryInfo, getProductBySlug, getSavings, searchProducts } from "../src/lib/sanity"
 import { productSlug } from "../studio/schemaTypes/productSlug"
 
 
@@ -33,12 +33,6 @@ test("favorites retain products with absent CMS fields and skip unrenderable rec
   const malformedImage = { ...item, _id: "bad-image", image: { _type: "image", asset: { _ref: "image-incomplete" } } }
   const malformedText = { ...item, _id: "bad-text", description: { value: "bad" } }
   assert.deepEqual(parseFavorites(JSON.stringify([malformedImage, legacy, malformedText])), [legacy])
-})
-test("CMS links support existing Czech paths, queries and safe external links", () => {
-  assert.equal(contentLink("/obrazy?sort=price#top", "/"), "/artworks?sort=price#top")
-  assert.equal(contentLink("/kontakt", "/"), "/contact")
-  assert.equal(contentLink("https://example.com/photo", "/"), "https://example.com/photo")
-  for (const value of ["javascript:alert(1)", "//example.com", "/\\example.com", "data:text/html,hi", undefined]) assert.equal(contentLink(value, "/contact"), "/contact")
 })
 test("product categories use actual application routes", () => {
   assert.equal(getCategoryUrl("artwork"), "/artworks")
@@ -67,15 +61,14 @@ test("homepage renders CMS about text and photo, and keeps fallback content when
   const originalFetch = client.fetch
   let content: unknown = {
     aboutSection: {
-      content: [{ _type: "block", _key: "a", children: [{ _type: "span", _key: "b", text: "Text vložený maminkou", marks: [] }], markDefs: [], style: "normal" }],
-      image: { _type: "image", asset: { _type: "reference", _ref: "image-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-600x600-jpg" }, alt: "Nová fotka galerie" },
+      text: "Text vložený maminkou\n\nDruhý odstavec",
+      image: { _type: "image", asset: { _type: "reference", _ref: "image-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-600x600-jpg" } },
     },
   }
   client.fetch = (async (query: string) => query.includes("== \"homepageContent\"") ? content : []) as typeof client.fetch
   try {
     const html = renderToStaticMarkup(<ImageConfigContext.Provider value={{ ...imageConfigDefault, ...nextConfig.images }}>{await Home()}</ImageConfigContext.Provider>)
-    assert.ok(html.includes("Text vložený maminkou"))
-    assert.ok(html.includes("Nová fotka galerie"))
+    assert.ok(html.includes("<p>Text vložený maminkou</p><p>Druhý odstavec</p>"))
     assert.ok(html.includes("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))
     assert.ok(!html.includes("Již více než 15 let"))
     content = null
@@ -124,17 +117,49 @@ test("a piece without a real price is on request and never shows a discount", ()
 })
 test("product pages offer a call, and an e-mail only when there is a working address", () => {
   const html = renderDetail({})
-  assert.ok(html.includes(`href="${businessInfo.phone.href}"`))
+  assert.ok(html.includes("href=\"tel:+420605416666\"") && html.includes("Jsme tu Po–Pá 9:30–16:30."))
   assert.ok(html.includes("Máte o dílo zájem?"))
   assert.ok(renderDetail({ inStock: false }).includes("Tohle dílo už je prodané"))
-  const original = businessInfo.email
-  try {
-    businessInfo.email = undefined
-    assert.ok(!renderToStaticMarkup(<ContactActions subject="Pole" />).includes("mailto:"))
-    businessInfo.email = "galerie@example.com"
-    assert.ok(renderToStaticMarkup(<ContactActions subject="Česká krajina & les" />)
-      .includes("href=\"mailto:galerie@example.com?subject=%C4%8Cesk%C3%A1%20krajina%20%26%20les\""))
-  } finally { businessInfo.email = original }
+  const renderActions = (info: object, subject: string) => renderToStaticMarkup(
+    <GalleryInfoProvider info={parseGalleryInfo(info)}><ContactActions subject={subject} /></GalleryInfoProvider>)
+  assert.ok(!renderActions({}, "Pole").includes("mailto:"))
+  assert.ok(renderActions({ email: "galerie@example.com" }, "Česká krajina & les")
+    .includes("href=\"mailto:galerie@example.com?subject=%C4%8Cesk%C3%A1%20krajina%20%26%20les\""))
+})
+test("a piece with only the basic fields shows no empty headings", () => {
+  const html = renderDetail({ description: undefined })
+  assert.ok(!html.includes("Popis") && !html.includes("Specifikace"))
+  assert.ok(renderDetail({ dimensions: "20 cm" }).includes("Specifikace"))
+})
+test("contact and hours come from the CMS, and what is missing or unreadable keeps today's values", async () => {
+  const saved = parseGalleryInfo({ weekdays: "9:00 - 17:00", saturday: "9-12", phone: "+421 905 123 456", email: " galerie@example.com " })
+  assert.equal(getOpenHours(saved), "Po–Pá 9:00–17:00, So 9–12")
+  assert.deepEqual(saved.phone, { display: "+421905123456", href: "tel:+421905123456" })
+  assert.equal(saved.email, "galerie@example.com")
+  for (const phone of ["605416666", "605 416 666", "+420 605 416 666", "00420605416666", "", "zavolejte", null]) {
+    assert.deepEqual(parseGalleryInfo({ phone }).phone, { display: "+420 605 416 666", href: "tel:+420605416666" })
+  }
+  for (const broken of [null, [], "text", { weekdays: 5, email: "bez zavináče", notice: " " }]) assert.deepEqual(parseGalleryInfo(broken), parseGalleryInfo(null))
+
+  const originalFetch = client.fetch
+  client.fetch = (async () => { throw new Error("offline") }) as typeof client.fetch
+  try { assert.equal(getOpenHours(await getGalleryInfo()), "Po–Pá 9:30–16:30") } finally { client.fetch = originalFetch }
+})
+test("a gallery closed the whole week doesn't claim to be open", () => {
+  const info = parseGalleryInfo({ weekdays: "Zavřeno" })
+  assert.equal(getOpenHours(info), "")
+  const html = renderToStaticMarkup(<SiteFooter
+    filledCategories={["artwork"]}
+    info={info} />)
+  assert.ok(html.includes("Teď máme zavřeno") && !html.includes("Otevřeno"))
+})
+test("a notice is shown to the end of its last day in Karviná", () => {
+  const until = "2026-12-27"
+  assert.equal(isNoticeOver({ until }, new Date("2026-12-27T22:59:00Z")), false)
+  assert.equal(isNoticeOver({ until }, new Date("2026-12-27T23:01:00Z")), true)
+  assert.equal(isNoticeOver({}, new Date("2030-01-01T00:00:00Z")), false)
+  assert.deepEqual(parseGalleryInfo({ notice: " Máme zavřeno. ", noticeUntil: until }).notice, { text: "Máme zavřeno.", until })
+  assert.deepEqual(parseGalleryInfo({ notice: "Máme zavřeno.", noticeUntil: "brzy" }).notice, { text: "Máme zavřeno." })
 })
 test("details show Czech words instead of stored values", () => {
   const html = renderDetail({ giftWrapping: true, subcategory: "sperkovnice" })

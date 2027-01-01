@@ -1,0 +1,5 @@
+/* The everyday text of the Studio one step bigger (13px to 15px), so it reads well on a phone. */
+html .sui-text-body1 {
+  --sui-body-1: var(--sui-body-2);
+  --sui-trim: -6px;
+}

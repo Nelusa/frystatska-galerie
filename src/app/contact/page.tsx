@@ -5,7 +5,9 @@ import { Mail, Phone, MapPin, Clock, LucideIcon } from "lucide-react";
 import { ItemWithIcon } from "@/components/shared";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
-import { businessInfo, getEmailLink, getFullOpeningHours } from "@/config/businessInfo";
+import { galleryAddress, getEmailLink } from "@/config/businessInfo";
+import type { GalleryInfo } from "@/lib/galleryInfo"
+import { getGalleryInfo } from "@/lib/sanity";
 
 import type { Metadata } from "next"
 
@@ -21,7 +23,7 @@ export interface ContactInfo {
   content: ReactNode;
 }
 
-const contactData: ContactInfo[] = [
+const getContactData = ({ phone, email, openingHours }: GalleryInfo): ContactInfo[] => [
   {
     icon: MapPin,
     title: "Adresa",
@@ -29,10 +31,10 @@ const contactData: ContactInfo[] = [
         <>
           <Text
             variant="body1"
-            color="neutral">{businessInfo.address.street}</Text>
+            color="neutral">{galleryAddress.street}</Text>
           <Text
             variant="body1"
-            color="neutral">{businessInfo.address.city}</Text>
+            color="neutral">{galleryAddress.city}</Text>
         </>
     )
   },
@@ -41,22 +43,22 @@ const contactData: ContactInfo[] = [
     title: "Telefon",
     content: (
         <a
-          href={businessInfo.phone.href}
+          href={phone.href}
           className="text-primary hover:text-primary/80 transition-colors duration-150 text-base font-medium"
         >
-          {businessInfo.phone.display}
+          {phone.display}
         </a>
     )
   },
-  ...(businessInfo.email ? [{
+  ...(email ? [{
     icon: Mail,
     title: "E-mail",
     content: (
         <a
-          href={getEmailLink(businessInfo.email)}
+          href={getEmailLink(email)}
           className="text-primary hover:text-primary/80 transition-colors duration-150 text-base font-medium"
         >
-          {businessInfo.email}
+          {email}
         </a>
     )
   }] : []),
@@ -65,11 +67,11 @@ const contactData: ContactInfo[] = [
     title: "Otevírací doba",
     content: (
         <>
-          {getFullOpeningHours().map((hours, index) => (
+          {openingHours.map(({ label, hours }) => (
             <Text
-              key={index}
+              key={label}
               variant="body1"
-              color="neutral">{hours}</Text>
+              color="neutral">{label}: {hours}</Text>
           ))}
         </>
     )
@@ -94,9 +96,11 @@ const transportOptions = [
   }
 ];
 
-const mapQuery = encodeURIComponent(businessInfo.address.full);
+const mapQuery = encodeURIComponent(galleryAddress.full);
 
-export default function ContactsPage() {
+export default async function ContactsPage() {
+  const info = await getGalleryInfo();
+
   return (
       <div className="min-h-screen bg-gradient-to-br from-background to-secondary/20 py-20">
         <div className="container mx-auto px-4 max-w-5xl">
@@ -111,7 +115,7 @@ export default function ContactsPage() {
               variant="body1"
               color="neutral"
               className="max-w-2xl mx-auto">
-              Jsme tu pro vás! Navštivte nás v srdci Fryštátu, nebo {businessInfo.email ? "nám zavolejte či napište" : "nám zavolejte"}.
+              Jsme tu pro vás! Navštivte nás v srdci Fryštátu, nebo {info.email ? "nám zavolejte či napište" : "nám zavolejte"}.
             </Text>
           </div>
 
@@ -123,7 +127,7 @@ export default function ContactsPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-6">
-                    {contactData.map((item, index) => (
+                    {getContactData(info).map((item, index) => (
                         <ItemWithIcon
                           key={index}
                           icon={item.icon}

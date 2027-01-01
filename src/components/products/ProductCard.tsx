@@ -137,12 +137,14 @@ export function ProductCard({ item, basePath, variant = "grid" }: ProductCardPro
               </>
           )}
 
-          <Text
-            variant="body2"
-            color="neutral"
-            className={cn("line-clamp-2", variant === "featured" ? "mb-4" : "mb-3")}>
-            {item.description}
-          </Text>
+          {item.description && (
+              <Text
+                variant="body2"
+                color="neutral"
+                className={cn("line-clamp-2", variant === "featured" ? "mb-4" : "mb-3")}>
+                {item.description}
+              </Text>
+          )}
 
           {variant === "featured" && (
               <div className="flex flex-wrap gap-2 text-xs text-muted-foreground mb-4">
