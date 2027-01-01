@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fryštátská galerie
 
-## Getting Started
+Web malé rodinné galerie v Karviné-Fryštátě. Ukazuje obrazy, keramiku, sklo a dárky,
+které jsou v galerii k vidění, a pomáhá domluvit se na návštěvě nebo koupi.
 
-First, run the development server:
+- **Web:** https://frystatska-galerie.vercel.app
+- **Pro koho:** pro galerii, kterou vede moje maminka, a pro její zákazníky
+- **Návrh a vývoj:** Nelča Letochová
+- **README ověřeno:** 2027-01-01
+
+## Proč
+
+Většina děl v galerii je jen jednou. Zákazník si je dřív mohl prohlédnout jen na místě.
+Na webu uvidí fotky, rozměry, autora a cenu předem. Nekupuje tu online: dílo si vybere,
+zavolá a přijde se podívat.
+
+## Co web umí
+
+- Katalog podle druhu s detailem díla, fotkami ve velkém a podobnými díly
+- Oblíbená díla uložená v prohlížeči, bez přihlášení a bez účtu
+- Fotky z galerie, kontakt, mapa a otevírací doba
+- Obsah děl se mění v Sanity Studiu, web změnu ukáže zhruba do minuty
+
+## Z čeho je
+
+| Část | Technologie |
+| --- | --- |
+| Web | Next.js (App Router), React, TypeScript, Tailwind CSS, shadcn/ui |
+| Obsah | Sanity, formuláře jsou ve složce `studio` |
+| Hosting | Vercel, změna na `main` jde rovnou na web |
+| Testy | Node test runner, kontrola běží u každého pull requestu |
+
+## Jak to spustit
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Web běží na http://localhost:3006 a čte stejný veřejný obsah jako ostrý web. Klíče nejsou potřeba.
+Všechny kontroly najednou, tedy typy, pravidla kódu, testy a sestavení:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run verify
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Studio se spouští zvlášť ve složce `studio` přes `npm ci` a `npm run dev`. Pozor, pracuje
+s ostrým obsahem: co se v něm publikuje, objeví se na webu.
 
-## Learn More
+## Kde co najít
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Složka | Co v ní je |
+| --- | --- |
+| `src/app` | Stránky |
+| `src/components` | Části stránek |
+| `src/config` | Kontakt, otevírací doba a texty kategorií |
+| `src/lib` | Čtení obsahu ze Sanity a oblíbené |
+| `studio` | Formuláře pro správu obsahu |
+| `scripts` | Hromadný import děl, návod je v [`scripts/README.md`](scripts/README.md) |
+| `docs` | [Návrh správy pro maminku](docs/ADMIN_NAVRH.md) |
