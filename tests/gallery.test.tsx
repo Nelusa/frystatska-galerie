@@ -170,7 +170,7 @@ test("every piece has its own title, description, address and picture for shared
   const image = { _type: "image", asset: { _ref: `image-${"a".repeat(40)}-600x800-jpg`, _type: "reference" } }
   const product = { ...item, artist: "Jan Novák", dimensions: "50 x 70 cm", description: "x".repeat(400), image }
   try {
-    client.fetch = (async () => product) as typeof client.fetch
+    client.fetch = (async () => product) as unknown as typeof client.fetch
     const metadata = await getProductMetadata("artwork", "ceska-krajina")
     assert.equal(metadata.title, "Česká krajina, Jan Novák")
     assert.match(String(metadata.description), /^50 x 70 cm, 100.Kč\. x/)
@@ -178,7 +178,7 @@ test("every piece has its own title, description, address and picture for shared
     assert.equal(metadata.alternates?.canonical, "/artworks/ceska-krajina")
     const [picture] = metadata.openGraph?.images as Array<{ url: string }>
     assert.ok(picture.url.includes("fit=fill") && !picture.url.includes("rect="), "the piece must not be cropped")
-    client.fetch = (async () => null) as typeof client.fetch
+    client.fetch = (async () => null) as unknown as typeof client.fetch
     assert.deepEqual(await getProductMetadata("artwork", "missing"), {})
   } finally { client.fetch = originalFetch }
 })
