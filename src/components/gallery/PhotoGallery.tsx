@@ -21,6 +21,7 @@ interface PhotoGalleryProps {
 export function PhotoGallery({ images, columns = 3 }: PhotoGalleryProps) {
   const [selectedImage, setSelectedImage] = useState<number | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
+  const touchStart = useRef<{ x: number; y: number } | null>(null)
   const selected = selectedImage === null ? undefined : images[selectedImage]
   const isOpen = Boolean(selected)
   const gridCols = {
@@ -74,8 +75,21 @@ export function PhotoGallery({ images, columns = 3 }: PhotoGalleryProps) {
           ref={dialog}
           aria-label={`Fotka ${(selectedImage ?? 0) + 1} z ${images.length}`}
           className="fixed inset-0 m-0 max-w-none max-h-none w-screen h-[100dvh] bg-black/90 backdrop:bg-transparent text-white p-4"
+          // Esc and the buttons both end here, after the browser has returned focus to the photo.
           onClose={() => setSelectedImage(null)}
-          onCancel={() => setSelectedImage(null)}
+          onTouchStart={event => {
+            touchStart.current = event.touches.length === 1
+              ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+              : null
+          }}
+          onTouchEnd={event => {
+            const start = touchStart.current
+            touchStart.current = null
+            if (!start || images.length < 2) return
+            const x = event.changedTouches[0].clientX - start.x
+            const y = event.changedTouches[0].clientY - start.y
+            if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y)) move(x > 0 ? -1 : 1)
+          }}
           onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}
           onKeyDown={event => {
             if (event.key === "ArrowLeft" || event.key === "ArrowRight") {

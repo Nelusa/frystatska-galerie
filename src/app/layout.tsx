@@ -6,6 +6,7 @@ import "./globals.css";
 import "./gallery-home.css";
 import { PageContent } from "@/components/layout/PageContent";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { getFilledCategories } from "@/lib/sanity";
 
 import type { Metadata } from "next";
 
@@ -23,7 +24,7 @@ const inter = Inter({
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Fryštátská Galerie",
+  title: "Fryštátská galerie",
   description: "Galerie umění a dárkových předmětů ve Fryštátě",
 };
 
@@ -31,14 +32,16 @@ interface RootLayoutProps {
   children: ReactNode;
 }
 
-export default function RootLayout({ children }: RootLayoutProps) {
+export default async function RootLayout({ children }: RootLayoutProps) {
+  const filledCategories = await getFilledCategories();
+
   return (
     <html lang="cs">
       <body
         className={`${playfair.variable} ${inter.variable} font-sans antialiased`}
       >
         <div className="relative flex min-h-screen flex-col">
-          <SiteHeader />
+          <SiteHeader filledCategories={filledCategories} />
           <PageContent>{children}</PageContent>
         </div>
       </body>

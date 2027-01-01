@@ -5,7 +5,7 @@ import { Mail, Phone, MapPin, Clock, LucideIcon } from "lucide-react";
 import { ItemWithIcon } from "@/components/shared";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
-import { businessInfo, getFullOpeningHours } from "@/config/businessInfo";
+import { businessInfo, getEmailLink, getFullOpeningHours } from "@/config/businessInfo";
 
 export interface ContactInfo {
   icon: LucideIcon;
@@ -40,18 +40,18 @@ const contactData: ContactInfo[] = [
         </a>
     )
   },
-  {
+  ...(businessInfo.email ? [{
     icon: Mail,
     title: "E-mail",
     content: (
         <a
-          href={businessInfo.email.href}
+          href={getEmailLink(businessInfo.email)}
           className="text-primary hover:text-primary/80 transition-colors duration-150 text-base font-medium"
         >
-          {businessInfo.email.display}
+          {businessInfo.email}
         </a>
     )
-  },
+  }] : []),
   {
     icon: Clock,
     title: "Otevírací doba",
@@ -103,7 +103,7 @@ export default function ContactsPage() {
               variant="body1"
               color="neutral"
               className="max-w-2xl mx-auto">
-              Jsme tu pro vás! Navštivte nás v srdci Fryštátu nebo nás kontaktujte telefonicky či e-mailem.
+              Jsme tu pro vás! Navštivte nás v srdci Fryštátu, nebo {businessInfo.email ? "nám zavolejte či napište" : "nám zavolejte"}.
             </Text>
           </div>
 
@@ -111,7 +111,7 @@ export default function ContactsPage() {
             <div className="space-y-8">
               <Card>
                 <CardHeader>
-                  <CardTitle>Kontaktní údaje</CardTitle>
+                  <CardTitle as="h2">Kontaktní údaje</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-6">
@@ -132,7 +132,7 @@ export default function ContactsPage() {
             <div className="space-y-8">
               <Card>
                 <CardHeader>
-                  <CardTitle>Kde nás najdete</CardTitle>
+                  <CardTitle as="h2">Kde nás najdete</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="aspect-video rounded-xl overflow-hidden border border-border">
@@ -144,7 +144,7 @@ export default function ContactsPage() {
                       allowFullScreen
                       loading="lazy"
                       referrerPolicy="no-referrer-when-downgrade"
-                      title="Fryštátská Galerie - mapa"
+                      title="Fryštátská galerie na mapě"
                       className="w-full h-full"
                     />
                   </div>
@@ -164,7 +164,7 @@ export default function ContactsPage() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Jak se k nám dostanete</CardTitle>
+                  <CardTitle as="h2">Jak se k nám dostanete</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">

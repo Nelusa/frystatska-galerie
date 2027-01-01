@@ -9,7 +9,8 @@ export default async function CeramicsPage() {
         items={ceramicsItems}
         title="Keramika"
         description="Ručně vyráběná keramika od místních umělců. Každý kus je originál a přinese do vašeho domova jedinečný design."
-        basePath="/ceramics"
+        ctaTitle="Zajímá vás některý z keramických výrobků?"
+        ctaDescription="Kontaktujte nás pro více informací, možnost osobní prohlídky nebo rezervace keramiky."
       />
   )
 }

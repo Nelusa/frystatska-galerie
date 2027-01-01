@@ -21,6 +21,7 @@ export const ItemWithIcon = ({ icon: Icon, emoji, title, children }: ItemWithIco
         size={IconCircleSize.Base} />
       <div className="flex-1">
         <Text
+          as="h3"
           variant="h5"
           className="mb-1">{title}</Text>
         {children}

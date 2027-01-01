@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { FavoriteButton } from "@/components/ui/favorite-button"
 import { Text } from "@/components/ui/text"
+import { getSubcategoryLabel } from "@/config/categories"
 import type { FavoriteProduct } from "@/lib/favoritesStorage"
-import { urlFor, formatPrice } from "@/lib/sanity"
+import { urlFor, formatPrice, getSavings } from "@/lib/sanity"
 import { hasSanityImage } from "@/lib/sanityImage"
 import { cn } from "@/lib/utils";
 
@@ -88,18 +89,19 @@ export function ProductCard({ item, basePath, variant = "grid" }: ProductCardPro
                 {item.title}
               </CardTitle>
               <CardDescription className="text-sm text-muted-foreground">
-                {item.artist} {item.year && `• ${item.year}`}
+                {[item.artist, item.year].filter(Boolean).join(" • ")}
               </CardDescription>
             </div>
             {variant === "featured" && (
                 <div className="text-right">
                   <Text
+                    as="p"
                     variant="h5"
                     color="primary">{formatPrice(item.price)}</Text>
                   {item.subcategory && (
                       <Badge
                         variant="outline"
-                        className="text-xs lowercase">{item.subcategory}</Badge>
+                        className="text-xs lowercase">{getSubcategoryLabel(item.subcategory)}</Badge>
                   )}
                 </div>
             )}
@@ -112,10 +114,11 @@ export function ProductCard({ item, basePath, variant = "grid" }: ProductCardPro
                 <div className="flex justify-between items-center mb-3">
                   <div className="flex flex-col">
                     <Text
+                      as="p"
                       variant="h5"
                       color="primary"
                       className="font-bold">{formatPrice(item.price)}</Text>
-                    {item.originalPrice && item.originalPrice > item.price && (
+                    {getSavings(item) > 0 && (
                         <Text
                           variant="caption"
                           color="neutral"
@@ -127,7 +130,7 @@ export function ProductCard({ item, basePath, variant = "grid" }: ProductCardPro
                   {item.subcategory && (
                       <Badge
                         variant="outline"
-                        className="text-xs lowercase">{item.subcategory}</Badge>
+                        className="text-xs lowercase">{getSubcategoryLabel(item.subcategory)}</Badge>
                   )}
                 </div>
               </>

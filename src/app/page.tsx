@@ -5,19 +5,22 @@ import Link from "next/link"
 
 import { ProductCard } from "@/components/products/ProductCard"
 import { businessInfo, openingHours } from "@/config/businessInfo"
+import { categories } from "@/config/categories"
 import { contentLink } from "@/lib/contentLinks"
-import { getCategoryUrl, getFeaturedArtworks, getHomepageContent, urlFor } from "@/lib/sanity"
+import { getCategoryUrl, getFeaturedArtworks, getFilledCategories, getHomepageContent, urlFor } from "@/lib/sanity"
 import { hasSanityImage } from "@/lib/sanityImage"
 
-const categories = [
-  { title: "Obrazy", href: "/artworks", image: "/gallery/gallery-7.jpg", position: "center 56%" },
-  { title: "Keramika", href: "/ceramics", image: "/gallery/gallery-14.jpg", position: "center 64%" },
-  { title: "Sklo", href: "/glass", image: "/gallery/gallery-5.jpg", position: "center 50%" },
-  { title: "Dárkové předměty", href: "/gifts", image: "/gallery/gallery-3.jpg", position: "center 63%" },
-]
+const categoryPhotos = {
+  artwork: { image: "/gallery/gallery-7.jpg", position: "center 78%" },
+  ceramics: { image: "/gallery/gallery-14.jpg", position: "center 64%" },
+  glass: { image: "/gallery/gallery-5.jpg", position: "center 50%" },
+  gifts: { image: "/gallery/gallery-3.jpg", position: "center 63%" },
+}
 
 export default async function Home() {
-  const [featured, content] = await Promise.all([getFeaturedArtworks(), getHomepageContent()])
+  const [featured, content, filledCategories] = await Promise.all([
+    getFeaturedArtworks(), getHomepageContent(), getFilledCategories(),
+  ])
   const aboutImage = content?.aboutSection?.image
   const visitButtons = content?.ctaSection?.buttons ?? [
     { text: "Kontakt a cesta k nám", link: "/contact", style: "primary" },
@@ -75,21 +78,23 @@ export default async function Home() {
               aria-hidden="true"
               size={16} /></Link>
         </div>
-        <div className="gh-category-grid">
-          {categories.map((category) => (
+        <div
+          className="gh-category-grid"
+          data-count={filledCategories.length}>
+          {filledCategories.map((type) => (
             <Link
-              key={category.href}
-              href={category.href}
+              key={type}
+              href={categories[type].href}
               className="gh-category">
               <div className="gh-category-image">
                 <Image
-                  src={category.image}
+                  src={categoryPhotos[type].image}
                   alt=""
                   fill
-                  sizes="(max-width: 760px) 46vw, 25vw"
-                  style={{ objectPosition: category.position }} />
+                  sizes={`(max-width: 760px) 46vw, ${Math.round(100 / filledCategories.length)}vw`}
+                  style={{ objectPosition: categoryPhotos[type].position }} />
               </div>
-              <div className="gh-category-caption"><h3>{category.title}</h3><ArrowUpRight
+              <div className="gh-category-caption"><h3>{categories[type].title}</h3><ArrowUpRight
                 aria-hidden="true"
                 size={17} /></div>
             </Link>
@@ -148,7 +153,7 @@ export default async function Home() {
                 />
               ) : (
                 <>
-                  <p>Fryštátská Galerie je místem, kde se setkává tradiční řemeslo s moderním uměním. Již více než 15 let přinášíme našim zákazníkům jedinečné umělecké zážitky.</p>
+                  <p>Fryštátská galerie je místem, kde se setkává tradiční řemeslo s moderním uměním. Již více než 15 let přinášíme našim zákazníkům jedinečné umělecké zážitky.</p>
                   <p>Spolupracujeme s místními umělci, abychom vám mohli nabídnout tu nejširší paletu uměleckých děl a řemeslných výrobků nejvyšší kvality.</p>
                 </>
               )}

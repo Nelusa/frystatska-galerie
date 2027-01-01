@@ -1,72 +1,6 @@
 import { PhotoGallery } from "@/components/gallery/PhotoGallery"
 import { Text } from "@/components/ui/text"
-
-const galleryImages = [
-  {
-    src: "/gallery/gallery-1.jpg",
-    alt: "Fryštátská Galerie"
-  },
-  {
-    src: "/gallery/gallery-2.jpg",
-    alt: "Fryštátská Galerie"
-  },
-  {
-    src: "/gallery/gallery-3.jpg",
-    alt: "Fryštátská Galerie"
-  },
-  {
-    src: "/gallery/gallery-4.jpg",
-    alt: "Fryštátská Galerie"
-  },
-  {
-    src: "/gallery/gallery-5.jpg",
-    alt: "Fryštátská Galerie"
-  },
-  {
-    src: "/gallery/gallery-6.jpg",
-    alt: "Fryštátská Galerie"
-  },
-  {
-    src: "/gallery/gallery-7.jpg",
-    alt: "Fryštátská Galerie"
-  },
-  {
-    src: "/gallery/gallery-8.jpg",
-    alt: "Fryštátská Galerie"
-  },
-  {
-    src: "/gallery/gallery-9.jpg",
-    alt: "Fryštátská Galerie"
-  },
-  {
-    src: "/gallery/gallery-10.jpg",
-    alt: "Fryštátská Galerie"
-  },
-  {
-    src: "/gallery/gallery-11.jpg",
-    alt: "Fryštátská Galerie"
-  },
-  {
-    src: "/gallery/gallery-12.jpg",
-    alt: "Fryštátská Galerie"
-  },
-  {
-    src: "/gallery/gallery-13.jpg",
-    alt: "Fryštátská Galerie"
-  },
-  {
-    src: "/gallery/gallery-14.jpg",
-    alt: "Fryštátská Galerie"
-  },
-  {
-    src: "/gallery/gallery-15.jpg",
-    alt: "Fryštátská Galerie"
-  },
-  {
-    src: "/gallery/gallery-16.jpg",
-    alt: "Fryštátská Galerie"
-  }
-]
+import { galleryPhotos } from "@/config/galleryPhotos"
 
 export default function GalleryPage() {
   return (
@@ -84,16 +18,15 @@ export default function GalleryPage() {
               variant="description"
               color="neutral"
               className="max-w-2xl mx-auto">
-              Prohlédněte si naši galerii a nechte se inspirovat atmosférou Fryštátské Galerie
+              Podívejte se, jak to u nás ve Fryštátské galerii vypadá
             </Text>
           </div>
 
           <PhotoGallery
-            images={galleryImages}
+            images={galleryPhotos}
             columns={3} />
         </div>
       </section>
     </div>
   )
 }
-
