@@ -7,6 +7,14 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
 import { businessInfo, getEmailLink, getFullOpeningHours } from "@/config/businessInfo";
 
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "Kontakt",
+  description: "Adresa, telefon, otevírací doba a cesta do Fryštátské galerie v Karviné.",
+  alternates: { canonical: "/contact" },
+}
+
 export interface ContactInfo {
   icon: LucideIcon;
   title: string;

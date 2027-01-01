@@ -30,6 +30,12 @@ export function PhotoGallery({ images, columns = 3 }: PhotoGalleryProps) {
     4: "grid-cols-1 md:grid-cols-2 lg:grid-cols-4"
   }
 
+  const gridSizes = {
+    2: "(max-width: 767px) 100vw, 50vw",
+    3: "(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw",
+    4: "(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 25vw"
+  }
+
   useEffect(() => {
     if (!isOpen) return
     const element = dialog.current
@@ -59,6 +65,8 @@ export function PhotoGallery({ images, columns = 3 }: PhotoGalleryProps) {
               src={image.src}
               alt={image.alt}
               fill
+              priority={index === 0}
+              sizes={gridSizes[columns]}
               className="object-cover transition-transform duration-200 group-hover:scale-[1.025]" />
             {image.title && (
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -102,6 +110,7 @@ export function PhotoGallery({ images, columns = 3 }: PhotoGalleryProps) {
               src={selected.src}
               alt={selected.alt}
               fill
+              sizes="100vw"
               className="object-contain"
               priority />
             {selected.title && (

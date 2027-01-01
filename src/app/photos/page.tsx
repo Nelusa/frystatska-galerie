@@ -2,6 +2,14 @@ import { PhotoGallery } from "@/components/gallery/PhotoGallery"
 import { Text } from "@/components/ui/text"
 import { galleryPhotos } from "@/config/galleryPhotos"
 
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "Fotky",
+  description: "Podívejte se, jak to vypadá uvnitř Fryštátské galerie v Karviné.",
+  alternates: { canonical: "/photos" },
+}
+
 export default function GalleryPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-secondary/20">

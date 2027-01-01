@@ -39,6 +39,7 @@ export function ProductCard({ item, basePath, variant = "grid" }: ProductCardPro
                 alt={item.title}
                 width={variant === "featured" ? 800 : 600}
                 height={variant === "featured" ? 600 : 800}
+                sizes={variant === "featured" ? "(max-width: 767px) 100vw, 50vw" : "(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"}
                 className="object-contain w-full h-full transition-transform duration-200 group-hover:scale-[1.025]"
               />
           ) : (
