@@ -10,12 +10,16 @@ import { contentLink } from "@/lib/contentLinks"
 import { getCategoryUrl, getFeaturedArtworks, getFilledCategories, getHomepageContent, urlFor } from "@/lib/sanity"
 import { hasSanityImage } from "@/lib/sanityImage"
 
+import type { Metadata } from "next"
+
 const categoryPhotos = {
   artwork: { image: "/gallery/gallery-7.jpg", position: "center 78%" },
   ceramics: { image: "/gallery/gallery-14.jpg", position: "center 64%" },
   glass: { image: "/gallery/gallery-5.jpg", position: "center 50%" },
   gifts: { image: "/gallery/gallery-3.jpg", position: "center 63%" },
 }
+
+export const metadata: Metadata = { alternates: { canonical: "/" } }
 
 export default async function Home() {
   const [featured, content, filledCategories] = await Promise.all([

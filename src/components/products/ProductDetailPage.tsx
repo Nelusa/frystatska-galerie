@@ -75,6 +75,7 @@ export function ProductDetailPage({
                     alt={product.title}
                     width={1200}
                     height={1200}
+                    sizes="(max-width: 1023px) 100vw, 50vw"
                     className="object-contain w-full h-auto max-h-[800px]"
                     priority
                   />
@@ -268,9 +269,10 @@ export function ProductDetailPage({
                         <div className="aspect-square relative overflow-hidden">
                           {hasSanityImage(relatedProduct.image) ? (
                               <Image
-                                src={urlFor(relatedProduct.image).width(300).height(300).url()}
+                                src={urlFor(relatedProduct.image).width(640).height(640).url()}
                                 alt={relatedProduct.title}
                                 fill
+                                sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 25vw"
                                 className="object-cover transition-transform duration-200 group-hover:scale-[1.025]"
                               />
                           ) : (

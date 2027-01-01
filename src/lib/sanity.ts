@@ -1,3 +1,5 @@
+import { cache } from "react"
+
 import { createClient } from "@sanity/client"
 import imageUrlBuilder from "@sanity/image-url"
 
@@ -35,6 +37,7 @@ const categorySelect = `
 const productFields = `
   _id,
   _type,
+  _updatedAt,
   title,
   slug,
   description,
@@ -106,6 +109,7 @@ export interface SanityBlock {
 export interface BaseArtwork {
   _id: string
   _type: string
+  _updatedAt?: string
   title: string
   slug: { current: string }
   description: string
@@ -314,7 +318,7 @@ export async function getAllProducts(): Promise<AllProducts[]> {
   return client.fetch(queries.allProducts)
 }
 /** Categories that have something to show. The website never links to the empty ones. */
-export async function getFilledCategories(): Promise<ProductType[]> {
+export const getFilledCategories = cache(async (): Promise<ProductType[]> => {
   try {
     const filled: unknown = await client.fetch(queries.filledCategories)
     const types = productTypes.filter(type => Array.isArray(filled) && filled.includes(type))
@@ -323,7 +327,7 @@ export async function getFilledCategories(): Promise<ProductType[]> {
     // The header is on every page, so an unreachable CMS must not take the whole website down.
     return [...productTypes]
   }
-}
+})
 export async function getProductsByType(type: string): Promise<AllProducts[]> {
   return client.fetch(queries.productsByType, { type })
 }
@@ -345,9 +349,8 @@ export async function getFeaturedProducts(): Promise<AllProducts[]> {
 export async function getFeaturedArtworks(): Promise<AllProducts[]> {
   return client.fetch(queries.featuredProducts)
 }
-export async function getProductBySlug(slug: string, type?: AllProducts["_type"]): Promise<AllProducts | null> {
-  return client.fetch(queries.productBySlug, { slug, type: type ?? null })
-}
+export const getProductBySlug = cache((slug: string, type?: AllProducts["_type"]): Promise<AllProducts | null> =>
+  client.fetch(queries.productBySlug, { slug, type: type ?? null }))
 export async function getArtworkBySlug(slug: string): Promise<AllProducts | null> {
   return getProductBySlug(slug, "artwork")
 }

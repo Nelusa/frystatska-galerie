@@ -8,6 +8,10 @@ import { Text } from "@/components/ui/text"
 import { categories } from "@/config/categories"
 import { getFilledCategories } from "@/lib/sanity"
 
+import type { Metadata } from "next"
+
+export const metadata: Metadata = { title: "Stránka nenalezena" }
+
 export default async function NotFound() {
   const filledCategories = await getFilledCategories()
   const links = [...filledCategories.map(type => categories[type]), { title: "Kontakt", href: "/contact" }]

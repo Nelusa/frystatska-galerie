@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 
 import nextConfig from "../next.config"
 import Home from "../src/app/page"
+import sitemap from "../src/app/sitemap"
 import { ContactActions } from "../src/components/shared"
 import { ProductCard } from "../src/components/products/ProductCard"
 import { ProductDetailPage } from "../src/components/products/ProductDetailPage"
@@ -14,6 +15,7 @@ import { businessInfo } from "../src/config/businessInfo"
 import { productTypeConfigs } from "../src/config/productConfigs"
 import { contentLink } from "../src/lib/contentLinks"
 import { parseFavorites } from "../src/lib/favoritesStorage"
+import { getCategoryMetadata, getProductMetadata } from "../src/lib/metadata"
 import { client, formatPrice, getCategoryUrl, getFilledCategories, getProductBySlug, getSavings, searchProducts } from "../src/lib/sanity"
 import { productSlug } from "../studio/schemaTypes/productSlug"
 
@@ -162,4 +164,33 @@ test("an empty category says so and does not ask about its pieces", () => {
     ctaDescription="Popis" />)
   assert.ok(html.includes("Na webu tu teď nic nemáme"))
   assert.ok(!html.includes("Zajímá vás některý z výrobků?") && !html.includes("Ručně vyráběné sklo"))
+})
+test("every piece has its own title, description, address and picture for shared links", async () => {
+  const originalFetch = client.fetch
+  const image = { _type: "image", asset: { _ref: `image-${"a".repeat(40)}-600x800-jpg`, _type: "reference" } }
+  const product = { ...item, artist: "Jan Novák", dimensions: "50 x 70 cm", description: "x".repeat(400), image }
+  try {
+    client.fetch = (async () => product) as typeof client.fetch
+    const metadata = await getProductMetadata("artwork", "ceska-krajina")
+    assert.equal(metadata.title, "Česká krajina, Jan Novák")
+    assert.match(String(metadata.description), /^50 x 70 cm, 100.Kč\. x/)
+    assert.ok(String(metadata.description).length <= 158)
+    assert.equal(metadata.alternates?.canonical, "/artworks/ceska-krajina")
+    const [picture] = metadata.openGraph?.images as Array<{ url: string }>
+    assert.ok(picture.url.includes("fit=fill") && !picture.url.includes("rect="), "the piece must not be cropped")
+    client.fetch = (async () => null) as typeof client.fetch
+    assert.deepEqual(await getProductMetadata("artwork", "missing"), {})
+  } finally { client.fetch = originalFetch }
+})
+test("empty categories stay out of search results and the sitemap", async () => {
+  const originalFetch = client.fetch
+  client.fetch = (async (query: string) => query.includes("array::unique")
+    ? ["artwork"] : [{ ...item, _updatedAt: "2025-12-11T10:00:00Z" }]) as typeof client.fetch
+  try {
+    assert.deepEqual((await getCategoryMetadata("glass", "Sklo")).robots, { index: false })
+    assert.equal((await getCategoryMetadata("artwork", "Obrazy")).robots, undefined)
+    const urls = (await sitemap()).map(entry => entry.url)
+    assert.ok(urls.some(url => url.endsWith("/artworks/ceska-krajina")))
+    assert.ok(urls.some(url => url.endsWith("/artworks")) && !urls.some(url => url.endsWith("/glass")))
+  } finally { client.fetch = originalFetch }
 })

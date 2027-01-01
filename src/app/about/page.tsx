@@ -8,6 +8,14 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
 import { businessInfo, getShortOpeningHours } from "@/config/businessInfo";
 
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "O nás",
+  description: "Rodinná galerie v Karviné-Fryštátě s obrazy, keramikou, sklem a dárky od místních umělců.",
+  alternates: { canonical: "/about" },
+}
+
 interface AboutFeature {
   icon: LucideIcon;
   title: string;
