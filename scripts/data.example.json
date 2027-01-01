@@ -1,0 +1,27 @@
+{
+  "products": [
+    {
+      "type": "artwork",
+      "title": "Krajina s řekou",
+      "description": "Klidná krajina s řekou a stromy v podzimních barvách.",
+      "price": 15000,
+      "originalPrice": 18000,
+      "artist": "Jan Novák",
+      "technique": "Olej na plátně",
+      "dimensions": "50 x 70 cm",
+      "material": "Plátno",
+      "year": 2023,
+      "subcategory": "krajina",
+      "published": false
+    },
+    {
+      "type": "gifts",
+      "title": "Dárková sada",
+      "description": "Dva hrnky a podtácky v krabičce.",
+      "price": 450,
+      "subcategory": "sety",
+      "occasions": ["Narozeniny", "Vánoce"],
+      "published": false
+    }
+  ]
+}

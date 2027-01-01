@@ -9,12 +9,6 @@ const nextConfig: NextConfig = {
         port: "",
         pathname: "/images/**",
       },
-      {
-        protocol: "https",
-        hostname: "unsplash.com",
-        port: "",
-        pathname: "/**",
-      },
     ],
   },
   rewrites: async () => {

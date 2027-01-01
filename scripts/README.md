@@ -68,40 +68,18 @@ Volitelné pole:
 
 ### 5. Spuštění importu
 
-```bash
-npm run import:sanity
-```
+| Příkaz | Co udělá |
+| --- | --- |
+| `npm run import:sanity` | Přidá nová díla. Ta, která už na webu jsou, přeskočí. |
+| `npm run import:sanity:update` | Přidá nová a u stávajících změní **jen to, co je v souboru**. Prodané dílo zůstane prodané, pokud soubor neříká něco jiného. |
+| `npm run import:sanity:clean` | **Smaže všechna díla i s přiřazenými fotkami** a nahradí je těmi ze souboru. |
 
-Nebo s vlastním souborem:
+Vlastní soubor se přidá na konec: `npm run import:sanity scripts/muj-soubor.json`.
 
-```bash
-npm run import:sanity scripts/muj-soubor.json
-```
-
-## 📝 Příklad dat
-
-```json
-{
-  "products": [
-    {
-      "type": "artwork",
-      "title": "Krajina s řekou",
-      "description": "Krásný obraz zachycující klidnou krajinu.",
-      "price": 15000,
-      "originalPrice": 18000,
-      "artist": "Jan Novák",
-      "technique": "Olej na plátně",
-      "dimensions": "50x70 cm",
-      "material": "Plátno",
-      "year": 2023,
-      "subcategory": "krajina",
-      "featured": true,
-      "inStock": true,
-      "published": true
-    }
-  ]
-}
-```
+Než se cokoli zapíše, zkontroluje se celý soubor. Dokud je v něm jediná chyba, nic se nezmění.
+Příkaz `clean` navíc nejdřív uloží zálohu do `scripts/backup-….json` a čeká, až napíšeš
+`SMAZAT` a počet děl. Smazání a nahrání proběhne najednou, takže web nezůstane napůl prázdný.
+Díla dnes na webu přidává a upravuje maminka v Sanity, takže `clean` nejspíš nikdy potřebovat nebudeš.
 
 ## ⚠️ Důležité poznámky
 
@@ -109,7 +87,7 @@ npm run import:sanity scripts/muj-soubor.json
 
 2. **Slugy**: Slugy se generují automaticky z názvu. Pokud produkt se stejným slugem již existuje, bude přeskočen.
 
-3. **Validace**: Skript kontroluje povinná pole a typy. Produkty s chybnými daty budou přeskočeny.
+3. **Validace**: Skript kontroluje povinná pole a typy. Když něco chybí, vypíše všechny chyby a nic nezapíše.
 
 4. **Bezpečnost**: Token má write permissions - držte ho v bezpečí a nesdílejte ho!
 
