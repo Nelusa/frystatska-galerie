@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "[ \"$VERCEL_GIT_PREVIOUS_SHA\" != \"$VERCEL_GIT_COMMIT_SHA\" ] && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . ':!docs' ':!.claude' ':!.github' ':(exclude,glob)*.md' || exit 1",
+  "ignoreCommand": "! git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . ':!docs' ':!.claude' ':!.github' ':(exclude,glob)*.md' || exit 1",
   "git": {
     "deploymentEnabled": {
       "docs/**": false,
