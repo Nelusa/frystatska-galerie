@@ -14,7 +14,7 @@ import { ProductPage } from "../src/components/products/ProductPage"
 import { businessInfo } from "../src/config/businessInfo"
 import { productTypeConfigs } from "../src/config/productConfigs"
 import { contentLink } from "../src/lib/contentLinks"
-import { parseFavorites } from "../src/lib/favoritesStorage"
+import { matchFavorites, parseFavorites } from "../src/lib/favoritesStorage"
 import { getCategoryMetadata, getProductMetadata } from "../src/lib/metadata"
 import { client, formatPrice, getCategoryUrl, getFilledCategories, getProductBySlug, getSavings, searchProducts } from "../src/lib/sanity"
 import { productSlug } from "../studio/schemaTypes/productSlug"
@@ -193,4 +193,11 @@ test("empty categories stay out of search results and the sitemap", async () => 
     assert.ok(urls.some(url => url.endsWith("/artworks/ceska-krajina")))
     assert.ok(urls.some(url => url.endsWith("/artworks")) && !urls.some(url => url.endsWith("/glass")))
   } finally { client.fetch = originalFetch }
+})
+test("favourites show the current price, and pieces that are gone separately", () => {
+  const gone = { ...item, _id: "gone", title: "Prodaný obraz" }
+  const saved = [{ ...item, price: 999, inStock: true }, gone]
+  const now = { ...item, price: 1200, inStock: false }
+  assert.deepEqual(matchFavorites(saved, [now]), { current: [now], missing: [gone] })
+  assert.equal(saved[0].price, 999)
 })
