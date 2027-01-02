@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react"
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react"
 
 import Image from "next/image"
 import Link from "next/link"
@@ -59,6 +59,9 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
   const [photo, setPhoto] = useState<{ url: string; ratio: number } | null>(null)
   const [photoWidth, setPhotoWidth] = useState(300)
   const [message, setMessage] = useState("")
+  // The picture with the button that takes it down.
+  const [selected, setSelected] = useState<string | null>(null)
+  const [isDragging, setIsDragging] = useState(false)
   // Pictures on their way down, only to be seen.
   const [leaving, setLeaving] = useState<Placed[]>([])
   const [isMoving, setIsMoving] = useState(false)
@@ -162,6 +165,7 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
     setHung(current => (current ?? []).map(item => item.id === next.id ? inside : item))
   }
   const takeDown = (id: string) => {
+    setSelected(null)
     setLeaving(onWall.filter(item => item.id === id))
     setHung(onWall.filter(item => item.id !== id))
     setMessage(`${byId(id).title} je ze stěny dole.`)
@@ -180,6 +184,7 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
     if (event.button !== 0) return
     event.currentTarget.setPointerCapture(event.pointerId)
     setIsMoving(false)
+    setSelected(item.id)
     const from = keepInside(item)
     drag.current = { id: item.id, x: event.clientX, y: event.clientY, from }
     // The picture in the hand goes over the others. Its element stays, only the order on the wall changes.
@@ -188,9 +193,13 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
   const onPointerMove = (event: PointerEvent) => {
     if (!drag.current) return
     const { id, x, y, from } = drag.current
+    setIsDragging(true)
     moveTo({ id, x: from.x + (event.clientX - x) / view.scale, y: from.y + (event.clientY - y) / view.scale })
   }
-  const endDrag = () => { drag.current = null }
+  const endDrag = () => {
+    drag.current = null
+    setIsDragging(false)
+  }
   const onKeyDown = (event: KeyboardEvent, item: Placed) => {
     const step = keySteps[event.key]
     if (step) {
@@ -200,7 +209,7 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
     } else if (event.key === "Delete" || event.key === "Backspace") {
       event.preventDefault()
       takeDown(item.id)
-      wall.current?.focus()
+      wall.current?.focus({ preventScroll: true })
     }
   }
 
@@ -237,7 +246,7 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
       <section className="wrap wall-head">
         <div>
           <h1 className="h1">Moje stěna</h1>
-          <p className="lead">Ťukněte na obraz pod stěnou a&nbsp;přetáhněte ho, kam se vám hodí. Velikosti obrazů a&nbsp;nábytku si odpovídají.</p>
+          <p className="lead">Ťukněte na obraz pod stěnou a&nbsp;přetáhněte ho, kam se vám hodí. Když na něj na stěně ťuknete, můžete ho sundat. Velikosti obrazů a&nbsp;nábytku si odpovídají.</p>
         </div>
         <div className="wall-tools">
           <div className="wall-tools-top">
@@ -291,7 +300,10 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
         aria-label="Stěna"
         tabIndex={-1}
         data-moving={isMoving || undefined}
-        style={wallStyle}>
+        style={wallStyle}
+        onPointerDown={event => {
+          if (!(event.target instanceof Element && event.target.closest("button"))) setSelected(null)
+        }}>
         {isPhoto && <div
           key={photo.url}
           className="wall-photo appear"
@@ -310,13 +322,14 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
         {/* Always in the same order, so a picture that is being moved doesn't lose the finger or the focus. */}
         {isMeasured && order.map(item => {
           const { title, photo: src, size } = byId(item.id)
+          const position = getPosition(item)
           return (
-            <button
-              key={item.id}
+            <Fragment key={item.id}><button
               type="button"
               className="wall-piece"
               aria-label={`${title}, posuňte šipkami, klávesou Delete sundáte`}
-              style={{ ...getPosition(item), zIndex: 1 + onWall.indexOf(item) }}
+              style={{ ...position, zIndex: 1 + onWall.indexOf(item) }}
+              onFocus={() => setSelected(item.id)}
               onPointerDown={event => onPointerDown(event, item)}
               onPointerMove={onPointerMove}
               onPointerUp={endDrag}
@@ -330,6 +343,18 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
                 sizes="(max-width: 899px) 180px, 320px"
                 draggable={false} />
             </button>
+            {selected === item.id && !isDragging && <button
+              type="button"
+              className="wall-take"
+              aria-label={`Sundat ${title}`}
+              style={{
+                left: Math.max(48, Math.min(box.width - 48, position.left + position.width / 2)),
+                top: Math.min(box.height - 52, position.top + position.height - 22),
+              }}
+              onClick={() => {
+                takeDown(item.id)
+                wall.current?.focus({ preventScroll: true })
+              }}>Sundat</button>}</Fragment>
           )
         })}
         {leaving.map(item => (
@@ -390,7 +415,10 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
           {order.length > 0 && <ul className="wall-list">
             {order.map(({ id }) => <li
               key={id}
-              className="appear"><Link href={byId(id).href}>{byId(id).title}</Link><span>{byId(id).price}</span></li>)}
+              className="appear"><Link href={byId(id).href}>{byId(id).title}</Link><span>{byId(id).price}<button
+                type="button"
+                aria-label={`Sundat ${byId(id).title}`}
+                onClick={() => takeDown(id)}>Sundat</button></span></li>)}
           </ul>}
         </div>
         <div>

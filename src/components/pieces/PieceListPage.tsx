@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import Link from "next/link"
 
 import { ContactActions } from "@/components/shared"
+import { offerLinks } from "@/config/navigation"
 import type { Piece } from "@/lib/pieces"
 
 import { PieceGrid } from "./PieceGrid"
@@ -24,7 +25,9 @@ export function PieceListPage({ title, description, pieces, actions, sections }:
     <div className="wrap page">
       <div className="page-head">
         <h1 className="h1">{title}</h1>
-        <p className="lead">{isEmpty ? "Na webu tu teď nic nemáme, nabídka v galerii se ale průběžně mění." : description}</p>
+        <p className="lead">{isEmpty
+          ? "Na webu tu zrovna nic není. V galerii se nabídka průběžně mění, zavolejte nám a rádi vám řekneme, co právě máme."
+          : description}</p>
         {!isEmpty && actions && <div className="actions mt-4">{actions}</div>}
       </div>
 
@@ -41,6 +44,12 @@ export function PieceListPage({ title, description, pieces, actions, sections }:
         {!isEmpty && <h2 className="h3">Vybrali jste si? Zavolejte nám.</h2>}
         <ContactActions />
       </section>
+      {isEmpty && <section className="list-end">
+        <h2 className="h3">Zatím se můžete podívat na</h2>
+        <ul className="wordlist">
+          {offerLinks.slice(0, 2).map(link => <li key={link.href}><Link href={link.href}>{link.title}</Link></li>)}
+        </ul>
+      </section>}
     </div>
   )
 }

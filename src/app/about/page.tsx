@@ -3,8 +3,8 @@ import Link from "next/link"
 
 import { ContactActions, OpenHoursSentence } from "@/components/shared"
 import { galleryAddress } from "@/config/businessInfo"
-import { categories } from "@/config/categories"
-import { getFilledCategories, getHomepageContent, urlFor } from "@/lib/sanity"
+import { offerLinks } from "@/config/navigation"
+import { getHomepageContent, urlFor } from "@/lib/sanity"
 import { hasSanityImage } from "@/lib/sanityImage"
 
 import { homepageDefaults } from "../../../studio/websiteDefaults"
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 }
 
 export default async function AboutPage() {
-  const [content, filledCategories] = await Promise.all([getHomepageContent(), getFilledCategories()])
+  const content = await getHomepageContent()
   const { title, text, image } = content?.aboutSection ?? {}
   const hasOwnPhoto = hasSanityImage(image)
 
@@ -53,7 +53,7 @@ export default async function AboutPage() {
         <div>
           <h2 className="h3 pb-4">Co u nás najdete</h2>
           <ul className="wordlist">
-            {filledCategories.map(type => <li key={type}><Link href={categories[type].href}>{categories[type].title}</Link></li>)}
+            {offerLinks.map(({ title, short, href }) => <li key={href}><Link href={href}>{short ?? title}</Link></li>)}
           </ul>
           <h2 className="h3 pb-3 pt-14">Přijďte se podívat</h2>
           <p className="prose pb-5">{galleryAddress.full}.<OpenHoursSentence /></p>

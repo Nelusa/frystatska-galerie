@@ -164,9 +164,7 @@ test("contact and hours come from the CMS, and what is missing or unreadable kee
 test("a gallery closed the whole week doesn't claim to be open", () => {
   const info = parseGalleryInfo({ weekdays: "Zavřeno" })
   assert.equal(getOpenHours(info), "")
-  const html = renderToStaticMarkup(<SiteFooter
-    filledCategories={["artwork"]}
-    info={info} />)
+  const html = renderToStaticMarkup(<SiteFooter info={info} />)
   assert.ok(html.includes("Teď máme zavřeno") && !html.includes("Otevřeno"))
 })
 test("a notice is shown to the end of its last day in Karviná", () => {
@@ -201,7 +199,7 @@ test("an empty category says so and does not ask about its pieces", () => {
     title="Sklo"
     description="Sklo z naší galerie"
     pieces={[]} />)
-  assert.ok(html.includes("Na webu tu teď nic nemáme"))
+  assert.ok(html.includes("Na webu tu zrovna nic není"))
   assert.ok(!html.includes("Vybrali jste si?") && !html.includes("Sklo z naší galerie"))
 })
 test("every piece has its own title, description, address and picture for shared links", async () => {

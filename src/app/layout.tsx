@@ -12,7 +12,7 @@ import { SiteNotice } from "@/components/layout/SiteNotice";
 import { GalleryInfoProvider } from "@/components/shared";
 import { siteName, siteUrl } from "@/config/site";
 import { getOpenHours, isNoticeOver } from "@/lib/galleryInfo";
-import { getFilledCategories, getGalleryInfo } from "@/lib/sanity";
+import { getGalleryInfo } from "@/lib/sanity";
 
 import type { Metadata } from "next";
 
@@ -46,7 +46,7 @@ interface RootLayoutProps {
 }
 
 export default async function RootLayout({ children }: RootLayoutProps) {
-  const [filledCategories, info] = await Promise.all([getFilledCategories(), getGalleryInfo()]);
+  const info = await getGalleryInfo();
 
   return (
     <html
@@ -55,13 +55,11 @@ export default async function RootLayout({ children }: RootLayoutProps) {
       <body>
         <div className="site">
           {info.notice && !isNoticeOver(info.notice) && <SiteNotice {...info.notice} />}
-          <SiteHeader filledCategories={filledCategories} />
+          <SiteHeader info={info} />
           <PageContent>
             <GalleryInfoProvider info={info}>{children}</GalleryInfoProvider>
           </PageContent>
-          <SiteFooter
-            filledCategories={filledCategories}
-            info={info} />
+          <SiteFooter info={info} />
         </div>
       </body>
     </html>

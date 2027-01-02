@@ -7,15 +7,10 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { HeartIcon } from "@/components/shared"
-import { categories, productTypes, type ProductType } from "@/config/categories"
+import { favoritesLink, galleryLinks, offerLinks, wallLink } from "@/config/navigation"
 import { siteName } from "@/config/site"
+import { getOpenHours, shortPhone, type GalleryInfo } from "@/lib/galleryInfo"
 import { useFavorites } from "@/lib/useFavorites"
-
-const pages = [
-  { title: "O nás", href: "/about" },
-  { title: "Fotky", href: "/photos" },
-  { title: "Kontakt", href: "/contact" },
-]
 
 const Logo = ({ onClick }: { onClick?: () => void }) => (
   <Link
@@ -33,21 +28,12 @@ const Logo = ({ onClick }: { onClick?: () => void }) => (
   </Link>
 )
 
-interface SiteHeaderProps {
-  /** Only these categories get a link, an empty one would lead nowhere. */
-  filledCategories?: readonly ProductType[]
-}
-
-export function SiteHeader({ filledCategories = productTypes }: SiteHeaderProps) {
+export function SiteHeader({ info }: { info: GalleryInfo }) {
   const pathname = usePathname()
   const menu = useRef<HTMLDialogElement>(null)
   const { favorites, isLoaded } = useFavorites()
   const count = isLoaded ? favorites.length : 0
-  const links = [
-    ...filledCategories.map(type => categories[type]),
-    ...(filledCategories.includes("artwork") ? [{ title: "Moje stěna", href: "/wall" }] : []),
-    ...pages,
-  ]
+  const openHours = getOpenHours(info)
   const close = () => menu.current?.close()
   const current = (href: string) => pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "location" : undefined
 
@@ -60,10 +46,18 @@ export function SiteHeader({ filledCategories = productTypes }: SiteHeaderProps)
       <nav
         aria-label="Hlavní navigace"
         className="site-nav">
-        {links.map(({ title, href }) => (
+        {[...offerLinks, wallLink].map(({ title, short, href }) => (
           <Link
             key={href}
             href={href}
+            aria-current={current(href)}>{short ?? title}</Link>
+        ))}
+        <span className="nav-gap" />
+        {galleryLinks.map(({ title, href }) => (
+          <Link
+            key={href}
+            href={href}
+            className="nav-quiet"
             aria-current={current(href)}>{title}</Link>
         ))}
         <Link
@@ -114,14 +108,25 @@ export function SiteHeader({ filledCategories = productTypes }: SiteHeaderProps)
         <nav
           aria-label="Stránky"
           className="menu-links">
-          {[...links, { title: count ? `Oblíbené (${count})` : "Oblíbené", href: "/favorites" }].map(({ title, href }) => (
-            <Link
-              key={href}
+          <ul className="menu-offer">
+            {offerLinks.map(({ title, short, href }) => <li key={href}><Link
               href={href}
               onClick={close}
-              aria-current={current(href)}>{title}</Link>
-          ))}
+              aria-current={current(href)}>{short ?? title}</Link></li>)}
+          </ul>
+          <ul className="menu-rest">
+            {[wallLink, favoritesLink, ...galleryLinks].map(({ title, href }) => <li key={href}><Link
+              href={href}
+              onClick={close}
+              aria-current={current(href)}>{title}{href === favoritesLink.href && count > 0 && ` (${count})`}</Link></li>)}
+          </ul>
         </nav>
+        <div className="menu-call">
+          <a
+            className="button"
+            href={info.phone.href}>Zavolat {shortPhone(info.phone)}</a>
+          <p className="soft">{openHours ? `Otevřeno ${openHours}` : "Teď máme zavřeno"}</p>
+        </div>
       </dialog>
     </header>
   )

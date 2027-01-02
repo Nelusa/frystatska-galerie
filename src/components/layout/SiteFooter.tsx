@@ -1,29 +1,14 @@
 import Link from "next/link"
 
 import { galleryAddress } from "@/config/businessInfo"
-import { categories, type ProductType } from "@/config/categories"
+import { favoritesLink, galleryLinks, offerLinks, wallLink } from "@/config/navigation"
 import { siteName } from "@/config/site"
 import { getOpenHours, type GalleryInfo } from "@/lib/galleryInfo"
 
-const pages = [
-  { title: "O nás", href: "/about" },
-  { title: "Fotky", href: "/photos" },
-  { title: "Kontakt", href: "/contact" },
-  { title: "Oblíbené", href: "/favorites" },
-]
+const links = [...offerLinks, wallLink, ...galleryLinks, favoritesLink]
 
-interface SiteFooterProps {
-  filledCategories: readonly ProductType[]
-  info: GalleryInfo
-}
-
-export function SiteFooter({ filledCategories, info }: SiteFooterProps) {
+export function SiteFooter({ info }: { info: GalleryInfo }) {
   const openHours = getOpenHours(info)
-  const links = [
-    ...filledCategories.map(type => categories[type]),
-    ...(filledCategories.includes("artwork") ? [{ title: "Moje stěna", href: "/wall" }] : []),
-    ...pages,
-  ]
 
   return (
     <footer className="brown site-footer">

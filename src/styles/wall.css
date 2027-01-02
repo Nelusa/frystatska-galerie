@@ -14,6 +14,14 @@
 .wall-furniture { position: absolute; left: 50%; bottom: 4.8%; transform: translateX(-50%) translateY(12px); opacity: 0; transition: opacity .4s, transform .4s ease-out; }
 .wall-furniture[data-shown=true] { transform: translateX(-50%); opacity: 1; }
 .wall-piece { --appear-from: translateY(-14px) scale(.94); animation: appear .45s ease-out backwards; position: absolute; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.wall:focus { outline: none; }
+.wall-take {
+  --appear-from: translate(-50%, 8px); animation: appear .25s ease-out backwards;
+  position: absolute; z-index: 99; transform: translateX(-50%);
+  min-height: 44px; padding: 0 20px; background: var(--ink); color: #fffdf6; font-weight: 600; font-size: 16px;
+  box-shadow: 0 3px 10px rgba(20, 14, 10, .35);
+}
+.wall-take:hover { background: var(--brown); }
 .wall-leaving { animation: leave .3s ease-in forwards; pointer-events: none; }
 .wall-piece:active { cursor: grabbing; }
 .wall-piece img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; box-shadow: 0 2px 3px rgba(20, 14, 10, .42), 0 13px 19px rgba(20, 14, 10, .3); }
@@ -33,6 +41,8 @@
 .wall-list li { display: flex; justify-content: space-between; gap: 16px; padding-block: 2px; border-top: 1px solid #d9c6b1; }
 .wall-list a { padding-block: 9px; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 5px; }
 .wall-list span { padding-block: 9px; white-space: nowrap; }
+.wall-list button { margin: -9px 0 -9px 18px; padding-block: 9px; color: var(--soft-ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 5px; }
+.wall-list button:hover { color: var(--ink); }
 .wall-sum .button { width: 100%; }
 .wall-note { margin-top: 18px; color: var(--soft-ink); font-size: 16px; }
 @media (min-width: 900px) {

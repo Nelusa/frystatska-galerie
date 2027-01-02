@@ -102,16 +102,20 @@ a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-under
   background: var(--paper); color: var(--ink);
 }
 .menu::backdrop { background: none; }
-.menu-links { display: grid; padding: 22px var(--edge) 30px; }
-.menu-links a {
-  padding-block: 8px;
-  font: 500 clamp(36px, 11.5vw, 48px)/1.16 var(--serif); letter-spacing: -.04em;
-}
-.menu-links a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--line); text-underline-offset: 9px; }
+.menu-links { padding: 18px var(--edge) 0; }
+.menu-links a { display: block; }
+.menu-links a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--line); text-underline-offset: 8px; }
+.menu-offer a { padding-block: 7px; font: 500 clamp(40px, 13vw, 54px)/1.08 var(--serif); letter-spacing: -.045em; }
+.menu-rest { display: grid; grid-template-columns: 1fr 1fr; margin-top: 22px; padding-block: 14px; border-block: 1px solid #d3bda7; font-weight: 600; }
+.menu-rest a { padding-block: 10px; }
+.menu-call { display: grid; gap: 12px; padding: 26px var(--edge) 0; }
 @media (min-width: 900px) {
   .site-header { height: 104px; }
   .site-logo img { width: 168px; height: 63px; }
-  .site-nav { display: flex; gap: clamp(20px, 2.6vw, 38px); font-weight: 600; font-size: 17px; }
+  .site-nav { display: flex; align-items: center; flex: 1; gap: clamp(11px, calc(2.9vw - 15px), 32px); margin-left: clamp(28px, 4.4vw, 64px); font-weight: 600; font-size: 17px; white-space: nowrap; }
+  .nav-gap { flex: 1; }
+  .nav-quiet { font-weight: 400; color: var(--soft-ink); }
+  .nav-quiet:hover, .nav-quiet[aria-current] { color: var(--ink); }
   .menu-button { display: none; }
 }
 
@@ -297,11 +301,12 @@ div.appear { --appear-from: none; display: block; }
 .menu[open], .viewer[open] { opacity: 1; }
 .viewer[data-closing] { opacity: 0; }
 @starting-style { .menu[open], .viewer[open] { opacity: 0; } }
-.menu-links a { transition: transform .45s cubic-bezier(.2, .7, .3, 1), opacity .45s; }
-.menu-links a:nth-child(n + 2) { transition-delay: .04s; }
-.menu-links a:nth-child(n + 4) { transition-delay: .08s; }
-.menu-links a:nth-child(n + 6) { transition-delay: .12s; }
-@starting-style { .menu[open] .menu-links a { opacity: 0; transform: translateY(16px); } }
+.menu-links li, .menu-call { transition: transform .45s cubic-bezier(.2, .7, .3, 1), opacity .45s; }
+.menu-offer li:nth-child(n + 2) { transition-delay: .04s; }
+.menu-offer li:nth-child(n + 3) { transition-delay: .08s; }
+.menu-rest li { transition-delay: .12s; }
+.menu-call { transition-delay: .16s; }
+@starting-style { .menu[open] .menu-links li, .menu[open] .menu-call { opacity: 0; transform: translateY(16px); } }
 
 /* People who switched off motion keep the fades, only nothing moves or grows. */
 @media (prefers-reduced-motion: reduce) {
