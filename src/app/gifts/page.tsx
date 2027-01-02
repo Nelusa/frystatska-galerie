@@ -1,21 +1,17 @@
-import { ProductPage } from "@/components/products/ProductPage";
+import { PieceListPage } from "@/components/pieces/PieceListPage"
 import { getCategoryMetadata } from "@/lib/metadata"
+import { toPiece } from "@/lib/pieces"
 import { getGifts } from "@/lib/sanity"
 
-const description = "Originální dárkové předměty pro každou příležitost. Každý kus je jedinečný a přinese radost vašim blízkým."
+const description = "Drobnosti pro radost, které u nás v galerii najdete."
 
 export const generateMetadata = () => getCategoryMetadata("gifts", description)
 
-export default async function GiftsPage() {
-  const giftItems = await getGifts()
-
+export default async function Page() {
   return (
-      <ProductPage
-        items={giftItems}
-        title="Dárkové předměty"
-        description={description}
-        ctaTitle="Zajímá vás některý z dárků?"
-        ctaDescription="Kontaktujte nás pro více informací, možnost osobní prohlídky nebo rezervace dárku."
-      />
+    <PieceListPage
+      title="Dárkové předměty"
+      description={description}
+      pieces={(await getGifts()).map(toPiece)} />
   )
 }

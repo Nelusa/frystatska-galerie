@@ -17,10 +17,10 @@ export const homepageDefaults = {
     subtitle: "Obrazy, keramika a sklo v srdci Fryštátu. Zastavte se u nás a prohlédněte si, co právě máme v galerii.",
   },
   aboutSection: {
-    title: "Umění s tradicí",
-    text: `Fryštátská galerie je místem, kde se setkává tradiční řemeslo s moderním uměním. Již více než 15 let přinášíme našim zákazníkům jedinečné umělecké zážitky.
+    title: "O galerii",
+    text: `Jsme malá rodinná galerie v Karviné-Fryštátě. Najdete u nás obrazy, keramiku a sklo od místních umělců.
 
-Spolupracujeme s místními umělci, abychom vám mohli nabídnout tu nejširší paletu uměleckých děl a řemeslných výrobků nejvyšší kvality.`,
+Většinu věcí máme jen jednou. Přijďte se podívat, rádi vám o nich něco povíme.`,
   },
-  ctaSection: { title: "Navštivte nás" },
+  ctaSection: { title: "Fryštátská 57, Karviná" },
 }

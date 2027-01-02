@@ -3,7 +3,8 @@ import { ReactNode } from "react";
 import { Playfair_Display, Inter } from "next/font/google";
 
 import "./globals.css";
-import "./gallery-home.css";
+import "@/styles/pieces.css";
+import "@/styles/wall.css";
 import { PageContent } from "@/components/layout/PageContent";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -11,7 +12,7 @@ import { SiteNotice } from "@/components/layout/SiteNotice";
 import { GalleryInfoProvider } from "@/components/shared";
 import { siteName, siteUrl } from "@/config/site";
 import { getOpenHours, isNoticeOver } from "@/lib/galleryInfo";
-import { getFilledCategories, getGalleryInfo } from "@/lib/sanity";
+import { getGalleryInfo } from "@/lib/sanity";
 
 import type { Metadata } from "next";
 
@@ -45,22 +46,20 @@ interface RootLayoutProps {
 }
 
 export default async function RootLayout({ children }: RootLayoutProps) {
-  const [filledCategories, info] = await Promise.all([getFilledCategories(), getGalleryInfo()]);
+  const info = await getGalleryInfo();
 
   return (
-    <html lang="cs">
-      <body
-        className={`${playfair.variable} ${inter.variable} font-sans antialiased`}
-      >
-        <div className="relative flex min-h-screen flex-col">
+    <html
+      lang="cs"
+      className={`${playfair.variable} ${inter.variable}`}>
+      <body>
+        <div className="site">
           {info.notice && !isNoticeOver(info.notice) && <SiteNotice {...info.notice} />}
-          <SiteHeader filledCategories={filledCategories} />
+          <SiteHeader info={info} />
           <PageContent>
             <GalleryInfoProvider info={info}>{children}</GalleryInfoProvider>
           </PageContent>
-          <SiteFooter
-            filledCategories={filledCategories}
-            info={info} />
+          <SiteFooter info={info} />
         </div>
       </body>
     </html>

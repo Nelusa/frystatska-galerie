@@ -2,9 +2,10 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import test from "node:test"
 
+import { importProducts, prepareProducts } from "../scripts/importProducts"
+
 import type { SanityClient } from "@sanity/client"
 
-import { importProducts, prepareProducts } from "../scripts/importProducts"
 
 type Operation = [action: string, ...details: unknown[]]
 

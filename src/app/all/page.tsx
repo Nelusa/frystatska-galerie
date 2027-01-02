@@ -1,4 +1,6 @@
-import { ProductPage } from "@/components/products/ProductPage"
+import { PieceListPage } from "@/components/pieces/PieceListPage"
+import { categories, productTypes } from "@/config/categories"
+import { toPiece } from "@/lib/pieces"
 import { getAllProducts } from "@/lib/sanity"
 
 import type { Metadata } from "next"
@@ -10,15 +12,16 @@ export const metadata: Metadata = {
 }
 
 export default async function AllProductsPage() {
-  const allProducts = await getAllProducts()
+  const pieces = (await getAllProducts()).map(toPiece)
+  const sections = productTypes
+    .map(type => ({ ...categories[type], pieces: pieces.filter(piece => piece.type === type) }))
+    .filter(section => section.pieces.length > 0)
 
   return (
-    <ProductPage
-      items={allProducts}
-      title="Všechna díla"
-      description="Kompletní kolekce všech uměleckých děl a řemeslných výrobků v naší galerii. Objevte jedinečné kousky od místních umělců."
-      ctaTitle="Zajímá vás některé z děl?"
-      ctaDescription="Kontaktujte nás pro více informací, možnost osobní prohlídky nebo rezervace vybraného díla."
-    />
+    <PieceListPage
+      title="Celá nabídka"
+      description="Všechno, co máme právě na webu. V galerii toho uvidíte víc."
+      pieces={pieces}
+      sections={sections} />
   )
 }

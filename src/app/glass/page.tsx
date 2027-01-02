@@ -1,21 +1,17 @@
-import { ProductPage } from "@/components/products/ProductPage";
+import { PieceListPage } from "@/components/pieces/PieceListPage"
 import { getCategoryMetadata } from "@/lib/metadata"
+import { toPiece } from "@/lib/pieces"
 import { getGlass } from "@/lib/sanity"
 
-const description = "Ručně vyráběné skleněné výrobky od českých i zahraničních umělců. Každý kus je originál a přinese do vašeho domova jedinečný design."
+const description = "Sklo z naší galerie, od sklenic po vitráže."
 
 export const generateMetadata = () => getCategoryMetadata("glass", description)
 
-export default async function GlassPage() {
-  const glassItems = await getGlass()
-
+export default async function Page() {
   return (
-      <ProductPage
-        items={glassItems}
-        title="Sklo"
-        description={description}
-        ctaTitle="Zajímá vás některý ze skleněných výrobků?"
-        ctaDescription="Kontaktujte nás pro více informací, možnost osobní prohlídky nebo rezervace skla."
-      />
+    <PieceListPage
+      title="Sklo"
+      description={description}
+      pieces={(await getGlass()).map(toPiece)} />
   )
 }

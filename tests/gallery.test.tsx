@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import { imageConfigDefault } from "next/dist/shared/lib/image-config"
 import { ImageConfigContext } from "next/dist/shared/lib/image-config-context.shared-runtime"
 import assert from "node:assert/strict"
@@ -5,17 +7,18 @@ import { test } from "node:test"
 import { renderToStaticMarkup } from "react-dom/server"
 
 import nextConfig from "../next.config"
+import About from "../src/app/about/page"
 import Home from "../src/app/page"
 import sitemap from "../src/app/sitemap"
 import { SiteFooter } from "../src/components/layout/SiteFooter"
-import { ProductCard } from "../src/components/products/ProductCard"
-import { ProductDetailPage } from "../src/components/products/ProductDetailPage"
-import { ProductPage } from "../src/components/products/ProductPage"
+import { PieceDetail } from "../src/components/pieces/PieceDetail"
+import { PieceGrid } from "../src/components/pieces/PieceGrid"
+import { PieceListPage } from "../src/components/pieces/PieceListPage"
 import { ContactActions, GalleryInfoProvider } from "../src/components/shared"
-import { productTypeConfigs } from "../src/config/productConfigs"
 import { matchFavorites, parseFavorites } from "../src/lib/favoritesStorage"
 import { getOpenHours, isNoticeOver, parseGalleryInfo } from "../src/lib/galleryInfo"
 import { getCategoryMetadata, getProductMetadata } from "../src/lib/metadata"
+import { toPiece } from "../src/lib/pieces"
 import { client, formatPrice, getCategoryUrl, getFilledCategories, getGalleryInfo, getProductBySlug, getSavings, searchProducts } from "../src/lib/sanity"
 import { productSlug } from "../studio/schemaTypes/productSlug"
 
@@ -57,7 +60,10 @@ test("product and search input stays in query parameters", async () => {
     assert.deepEqual(calls[1].params, { term: `${input}*` })
   } finally { client.fetch = originalFetch }
 })
-test("homepage renders CMS about text and photo, and keeps fallback content when absent", async () => {
+const withImages = (element: ReactNode) => renderToStaticMarkup(
+  <ImageConfigContext.Provider value={{ ...imageConfigDefault, ...nextConfig.images }}>{element}</ImageConfigContext.Provider>)
+
+test("about page renders the CMS text and photo, and keeps its own when they are absent", async () => {
   const originalFetch = client.fetch
   let content: unknown = {
     aboutSection: {
@@ -67,43 +73,53 @@ test("homepage renders CMS about text and photo, and keeps fallback content when
   }
   client.fetch = (async (query: string) => query.includes("== \"homepageContent\"") ? content : []) as typeof client.fetch
   try {
-    const html = renderToStaticMarkup(<ImageConfigContext.Provider value={{ ...imageConfigDefault, ...nextConfig.images }}>{await Home()}</ImageConfigContext.Provider>)
+    const html = withImages(await About())
     assert.ok(html.includes("<p>Text vložený maminkou</p><p>Druhý odstavec</p>"))
     assert.ok(html.includes("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))
-    assert.ok(!html.includes("Již více než 15 let"))
+    assert.ok(!html.includes("Jsme malá rodinná galerie"))
     content = null
-    const fallback = renderToStaticMarkup(<ImageConfigContext.Provider value={{ ...imageConfigDefault, ...nextConfig.images }}>{await Home()}</ImageConfigContext.Provider>)
-    assert.ok(fallback.includes("Již více než 15 let"))
-    assert.ok(fallback.includes("gallery-3.jpg"))
+    const fallback = withImages(await About())
+    assert.ok(fallback.includes("Jsme malá rodinná galerie"))
+    assert.ok(fallback.includes("gallery-1.jpg"))
   } finally { client.fetch = originalFetch }
 })
+test("homepage shows the CMS title and works without any piece", async () => {
+  const originalFetch = client.fetch
+  client.fetch = (async (query: string) => query.includes("== \"homepageContent\"") ? { hero: { title: "Nadpis od maminky" } } : []) as typeof client.fetch
+  try { assert.ok(withImages(await Home()).includes("Nadpis od maminky")) } finally { client.fetch = originalFetch }
+})
 
-test("product card links do not contain buttons or nested links", () => {
-  const html = renderToStaticMarkup(<ProductCard
-    item={{ ...item, published: true, category: "obrazy", image: undefined, description: "Popis", inStock: true } as never}
-    basePath="/artworks" />)
+test("links in the list do not contain buttons or nested links", () => {
+  const html = withImages(<PieceGrid pieces={[toPiece({ ...item, inStock: true } as never), toPiece({ ...item, _id: "two", _type: "ceramics" } as never)]} />)
   assert.ok(!/<a\b[^>]*>(?:(?!<\/a>)[\s\S])*<(?:button|a)\b/.test(html))
-  assert.ok(html.includes("href=\"/artworks/ceska-krajina\""))
-})
-test("detail retains every uploaded gallery photo and uses correct related links", () => {
-  const images = Array.from({ length: 5 }, (_, i) => ({ _type: "image", asset: { _ref: `image-${"a".repeat(39)}${i}-600x600-jpg`, _type: "reference" } }))
-  const product = { ...item, _type: "gifts", image: undefined, description: "Popis", published: true, gallery: images }
-  const html = renderToStaticMarkup(<ImageConfigContext.Provider value={{ ...imageConfigDefault, ...nextConfig.images }}><ProductDetailPage
-    product={product as never}
-    relatedProducts={[product as never]}
-    breadcrumbItems={[]}
-    productTypeConfig={productTypeConfigs.gifts} /></ImageConfigContext.Provider>)
-  assert.ok(html.includes("detail 5 (nová karta)"))
-  assert.ok(html.includes("href=\"/gifts/ceska-krajina\""))
+  assert.ok(html.includes("href=\"/artworks/ceska-krajina\"") && html.includes("href=\"/ceramics/ceska-krajina\""))
 })
 
-function renderDetail(product: object) {
-  return renderToStaticMarkup(<ImageConfigContext.Provider value={{ ...imageConfigDefault, ...nextConfig.images }}><ProductDetailPage
-    product={{ ...item, description: "Popis", published: true, ...product } as never}
-    relatedProducts={[]}
-    breadcrumbItems={[]}
-    productTypeConfig={productTypeConfigs.gifts} /></ImageConfigContext.Provider>)
+function renderDetail(product: object, others: object[] = []) {
+  return withImages(<PieceDetail
+    product={{ ...item, description: "Popis", ...product } as never}
+    sameKind={others as never} />)
 }
+
+test("detail retains every uploaded gallery photo and uses correct related links", () => {
+  const gallery = Array.from({ length: 5 }, (_, i) => ({ _type: "image", asset: { _ref: `image-${"a".repeat(39)}${i}-600x600-jpg`, _type: "reference" } }))
+  const html = renderDetail({ _type: "gifts", gallery }, [{ ...item, _id: "two", _type: "gifts", slug: { current: "druhy" } }])
+  assert.ok(html.includes("detail 5 (nová karta)"))
+  assert.ok(html.includes("href=\"/gifts/druhy\""))
+})
+test("a painting goes on a wall only when its size and photo are known and it is for sale", () => {
+  const image = { _type: "image", asset: { _ref: `image-${"a".repeat(40)}-600x800-jpg`, _type: "reference" } }
+  const hasWall = (product: object) => {
+    const html = renderDetail(product)
+    return html.includes("/wall?obraz=ceska-krajina")
+  }
+  assert.ok(hasWall({ image, dimensions: "60 x 80 cm" }))
+  assert.ok(renderDetail({ image, dimensions: "60 x 80 cm" }).includes(">Doma<"))
+  assert.ok(!hasWall({ image }) && !renderDetail({ image }).includes(">Doma<"))
+  assert.ok(!hasWall({ dimensions: "60 x 80 cm" }))
+  assert.ok(!hasWall({ image, dimensions: "60 x 80 cm", inStock: false }))
+  assert.ok(!hasWall({ image, dimensions: "20 x 20 cm", _type: "ceramics" }))
+})
 
 test("a piece without a real price is on request and never shows a discount", () => {
   for (const price of [0, null, undefined]) assert.equal(formatPrice(price), "Cena na dotaz")
@@ -113,12 +129,12 @@ test("a piece without a real price is on request and never shows a discount", ()
   assert.equal(getSavings({ price: 100, originalPrice: 150 }), 50)
   const html = renderDetail({ price: 0, originalPrice: 1 })
   assert.ok(html.includes("Cena na dotaz"))
-  assert.ok(!html.includes("Ušetříte") && !html.includes("line-through"))
+  assert.ok(!html.includes("ušetříte") && !html.includes("<s>"))
 })
 test("product pages offer a call, and an e-mail only when there is a working address", () => {
   const html = renderDetail({})
   assert.ok(html.includes("href=\"tel:+420605416666\"") && html.includes("Jsme tu Po–Pá 9:30–16:30."))
-  assert.ok(html.includes("Máte o dílo zájem?"))
+  assert.ok(html.includes("Líbí se vám?"))
   assert.ok(renderDetail({ inStock: false }).includes("Tohle dílo už je prodané"))
   const renderActions = (info: object, subject: string) => renderToStaticMarkup(
     <GalleryInfoProvider info={parseGalleryInfo(info)}><ContactActions subject={subject} /></GalleryInfoProvider>)
@@ -128,8 +144,8 @@ test("product pages offer a call, and an e-mail only when there is a working add
 })
 test("a piece with only the basic fields shows no empty headings", () => {
   const html = renderDetail({ description: undefined })
-  assert.ok(!html.includes("Popis") && !html.includes("Specifikace"))
-  assert.ok(renderDetail({ dimensions: "20 cm" }).includes("Specifikace"))
+  assert.ok(!html.includes("Popis") && !html.includes("specs"))
+  assert.ok(renderDetail({ dimensions: "20 cm" }).includes("specs"))
 })
 test("contact and hours come from the CMS, and what is missing or unreadable keeps today's values", async () => {
   const saved = parseGalleryInfo({ weekdays: "9:00 - 17:00", saturday: "9-12", phone: "+421 905 123 456", email: " galerie@example.com " })
@@ -148,9 +164,7 @@ test("contact and hours come from the CMS, and what is missing or unreadable kee
 test("a gallery closed the whole week doesn't claim to be open", () => {
   const info = parseGalleryInfo({ weekdays: "Zavřeno" })
   assert.equal(getOpenHours(info), "")
-  const html = renderToStaticMarkup(<SiteFooter
-    filledCategories={["artwork"]}
-    info={info} />)
+  const html = renderToStaticMarkup(<SiteFooter info={info} />)
   assert.ok(html.includes("Teď máme zavřeno") && !html.includes("Otevřeno"))
 })
 test("a notice is shown to the end of its last day in Karviná", () => {
@@ -163,7 +177,7 @@ test("a notice is shown to the end of its last day in Karviná", () => {
 })
 test("details show Czech words instead of stored values", () => {
   const html = renderDetail({ giftWrapping: true, subcategory: "sperkovnice" })
-  assert.ok(html.includes("šperkovnice") && html.includes(">Ano<"))
+  assert.ok(html.includes("šperkovnice") && html.includes("umíme zabalit"))
   assert.ok(!html.includes("true<") && !html.includes("darkove-predmety"))
 })
 test("only categories with pieces get a link, and all of them when the CMS can't say", async () => {
@@ -181,14 +195,12 @@ test("only categories with pieces get a link, and all of them when the CMS can't
   } finally { client.fetch = originalFetch }
 })
 test("an empty category says so and does not ask about its pieces", () => {
-  const html = renderToStaticMarkup(<ProductPage
-    items={[]}
+  const html = withImages(<PieceListPage
     title="Sklo"
-    description="Ručně vyráběné sklo"
-    ctaTitle="Zajímá vás některý z výrobků?"
-    ctaDescription="Popis" />)
-  assert.ok(html.includes("Na webu tu teď nic nemáme"))
-  assert.ok(!html.includes("Zajímá vás některý z výrobků?") && !html.includes("Ručně vyráběné sklo"))
+    description="Sklo z naší galerie"
+    pieces={[]} />)
+  assert.ok(html.includes("Na webu tu zrovna nic není"))
+  assert.ok(!html.includes("Vybrali jste si?") && !html.includes("Sklo z naší galerie"))
 })
 test("every piece has its own title, description, address and picture for shared links", async () => {
   const originalFetch = client.fetch
@@ -222,7 +234,7 @@ test("empty categories stay out of search results and the sitemap", async () => 
 test("favourites show the current price, and pieces that are gone separately", () => {
   const gone = { ...item, _id: "gone", title: "Prodaný obraz" }
   const saved = [{ ...item, price: 999, inStock: true }, gone]
-  const now = { ...item, price: 1200, inStock: false }
+  const now = { ...item, id: item._id, price: 1200, inStock: false }
   assert.deepEqual(matchFavorites(saved, [now]), { current: [now], missing: [gone] })
   assert.equal(saved[0].price, 999)
 })

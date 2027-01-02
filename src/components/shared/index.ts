@@ -1,5 +1,6 @@
 export { ContactActions } from "./ContactActions";
-export { GalleryInfoProvider, OpenHoursSentence } from "./GalleryInfoProvider";
-export { IconCircle } from "./IconCircle";
-export { ItemWithIcon } from "./ItemWithIcon";
-export { Statistic } from "./Statistic";
+export { Crumbs, type Crumb } from "./Crumbs";
+export { FavoriteButton } from "./FavoriteButton";
+export { GalleryInfoProvider, OpenHoursSentence, useGalleryInfo } from "./GalleryInfoProvider";
+export { HeartIcon } from "./HeartIcon";
+export { OpeningHours } from "./OpeningHours";

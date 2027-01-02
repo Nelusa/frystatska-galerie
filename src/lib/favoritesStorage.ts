@@ -51,8 +51,8 @@ export function parseFavorites(raw: string | null): FavoriteProduct[] {
 }
 
 /** Shows saved pieces as they are now. What was saved stays untouched in the browser. */
-export function matchFavorites(favorites: FavoriteProduct[], products: FavoriteProduct[]) {
-  const offered = new Map(products.map(product => [product._id, product]))
+export function matchFavorites<T extends { id: string }>(favorites: FavoriteProduct[], pieces: T[]) {
+  const offered = new Map(pieces.map(piece => [piece.id, piece]))
   return {
     current: favorites.flatMap(({ _id }) => offered.get(_id) ?? []),
     missing: favorites.filter(({ _id }) => !offered.has(_id)),

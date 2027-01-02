@@ -1,4 +1,5 @@
-import { FavoritesList } from "@/components/products/FavoritesList"
+import { FavoritesList } from "@/components/pieces/FavoritesList"
+import { toPiece } from "@/lib/pieces"
 import { getAllProducts } from "@/lib/sanity"
 
 import type { Metadata } from "next"
@@ -12,5 +13,5 @@ export const metadata: Metadata = {
 }
 
 export default async function FavoritesPage() {
-  return <FavoritesList products={await getAllProducts()} />
+  return <FavoritesList pieces={(await getAllProducts()).map(toPiece)} />
 }
