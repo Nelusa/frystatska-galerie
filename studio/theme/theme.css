@@ -301,6 +301,14 @@ html .sui-text-body1 {
   font: 600 .8rem/1.3 var(--gallery-sans);
 }
 
+/*
+ * On a short phone the Studio moves a form a little as it opens. The browser would then hold on to a field
+ * further down while the ones above it load, and the form would end up at its bottom instead of the photo.
+ */
+[data-ui="ToolFrame"],
+[data-testid="document-panel-scroller"] {
+  overflow-anchor: none;
+}
 /* Forms. Text under 16px would make an iPhone zoom in on every tap into a field. */
 [data-testid="document-panel-scroller"] > div {
   padding-top: .5rem;
