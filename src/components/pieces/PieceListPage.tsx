@@ -26,7 +26,7 @@ export function PieceListPage({ title, description, pieces, actions, sections }:
       <div className="page-head">
         <h1 className="h1">{title}</h1>
         <p className="lead">{isEmpty
-          ? "Na webu tu zrovna nic není. V galerii se nabídka průběžně mění, zavolejte nám a rádi vám řekneme, co právě máme."
+          ? "Na webu tu zrovna nic není. V galerii se nabídka pořád mění. Zavolejte nám a řekneme vám, co tu právě máme."
           : description}</p>
         {!isEmpty && actions && <div className="actions mt-4">{actions}</div>}
       </div>

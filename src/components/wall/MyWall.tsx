@@ -246,7 +246,7 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
       <section className="wrap wall-head">
         <div>
           <h1 className="h1">Moje stěna</h1>
-          <p className="lead">Ťukněte na obraz pod stěnou a&nbsp;přetáhněte ho, kam se vám hodí. Když na něj na stěně ťuknete, můžete ho sundat. Velikosti obrazů a&nbsp;nábytku si odpovídají.</p>
+          <p className="lead">Ťukněte na obraz pod stěnou a&nbsp;přetáhněte ho, kam se vám hodí. Když na něj na stěně ťuknete, můžete ho sundat. Obrazy jsou oproti nábytku správně velké.</p>
         </div>
         <div className="wall-tools">
           <div className="wall-tools-top">
