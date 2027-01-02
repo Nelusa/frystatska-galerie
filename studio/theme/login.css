@@ -1,0 +1,160 @@
+/*
+ * The login screen. It opens before anybody is signed in, none of our components run there and its words
+ * are fixed in English. So it is dressed and translated from here, every way to sign in stays.
+ * A rule that stops matching after an update only brings back the plain look.
+ */
+:root:has([href*="/auth/login/"]) [data-ui="Flex"]:has(> [data-ui="Container"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 1.75rem;
+  width: 100%;
+  max-width: 1120px;
+  height: auto;
+  min-height: 100%;
+  margin-inline: auto;
+  padding-block: 1.25rem 2.5rem;
+}
+:root:has([href*="/auth/login/"]) [data-ui="Flex"]:has(> [data-ui="Container"])::before {
+  content: "";
+  height: clamp(9rem, 29vh, 16rem);
+  background: #e9dbc9 url("./photos/wall.jpg") center / cover;
+}
+:root:has([href*="/auth/login/"]) [data-ui="Container"] {
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
+/* No box in a box, and no links to the company that makes the Studio. */
+:root:has([href*="/auth/login/"]) [data-ui="Container"] [data-ui="Card"] {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+:root:has([href*="/auth/login/"]) [data-ui="Container"] :is([data-ui="Box"], [data-ui="Flex"]):not(a *) {
+  padding: 0;
+}
+:root:has([href*="/auth/login/"]) [data-ui="Flex"]:has(> [data-sanity-icon="sanity-logo"]) {
+  display: none;
+}
+
+/* "Správa galerie" as the small line above the heading on the website */
+:root:has([href*="/auth/login/"]) [data-ui="Flex"]:has(> div > .gallery-icon) {
+  gap: .7rem;
+}
+:root:has([href*="/auth/login/"]) div:has(> .gallery-icon) {
+  width: 1.5rem;
+  height: 1px;
+  background: var(--gallery-ink);
+}
+:root:has([href*="/auth/login/"]) .gallery-icon {
+  display: none;
+}
+:root:has([href*="/auth/login/"]) div:has(> .gallery-icon) + * [data-ui="Text"] {
+  color: var(--gallery-ink);
+  font: 600 .75rem/1.4 var(--gallery-sans);
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+/* The Studio cuts the space above and below its texts, Czech accents need it. */
+:root:has([href*="/auth/login/"]) [data-ui="Container"] :is([data-ui="Text"], h2):not(a *) {
+  --sui-trim: 0;
+  text-box: normal;
+}
+:root:has([href*="/auth/login/"]) [data-ui="Container"] :is([data-ui="Text"], h2):not(a *)::before,
+:root:has([href*="/auth/login/"]) [data-ui="Container"] :is([data-ui="Text"], h2):not(a *)::after {
+  margin: 0;
+}
+
+/* The English words are hidden from everybody, a screen reader reads the Czech ones too. */
+:root:has([href*="/auth/login/"]) :is(h2, [data-ui="Badge"], [data-ui="Flex"] > a + [data-ui="Text"]) {
+  visibility: hidden;
+  font-size: 0;
+}
+:root:has([href*="/auth/login/"]) :is(h2, [data-ui="Badge"], [data-ui="Flex"] > a + [data-ui="Text"])::after {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  visibility: visible;
+}
+:root:has([href*="/auth/login/"]) h2 {
+  margin: .9rem 0 0;
+  text-align: left;
+}
+:root:has([href*="/auth/login/"]) h2::after {
+  content: "Jak se chceš přihlásit?";
+  color: var(--gallery-ink);
+  font: 500 2.6rem/1.05 var(--gallery-serif);
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+:root:has([href*="/auth/login/"]) h2 + *::before {
+  content: "Vždycky použij stejný účet.";
+  margin-bottom: 1.25rem;
+  color: var(--gallery-quiet);
+  font: 400 1rem/1.5 var(--gallery-sans);
+}
+:root:has([href*="/auth/login/"]) [data-ui="Badge"] {
+  margin: 0 0 .5rem !important;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+:root:has([href*="/auth/login/"]) [data-ui="Badge"] * {
+  font-size: 0;
+}
+:root:has([href*="/auth/login/"]) [data-ui="Badge"]::after {
+  content: "Minule to bylo";
+  color: var(--gallery-ink);
+  font: 600 .94rem/1.5 var(--gallery-sans);
+}
+:root:has([href*="/auth/login/"]) [data-ui="Flex"] > a + [data-ui="Text"] {
+  margin: 1rem 0 .5rem !important;
+  text-align: left;
+}
+:root:has([href*="/auth/login/"]) [data-ui="Flex"] > a + [data-ui="Text"]::after {
+  content: "Nebo jinak";
+  color: var(--gallery-quiet);
+  font: 400 .94rem/1.5 var(--gallery-sans);
+}
+
+:root:has([href*="/auth/login/"]) [href*="/auth/login/"] {
+  display: grid;
+  align-items: center;
+  min-height: 52px;
+  border: 1px solid var(--gallery-brown);
+  background: none;
+  box-shadow: none;
+  color: var(--gallery-ink);
+}
+:root:has([href*="/auth/login/"]) [href*="/auth/login/"] [data-ui="Text"]:has(> span:empty) {
+  display: none;
+}
+:root:has([href*="/auth/login/"]) [href*="/auth/login/"]:hover {
+  background: var(--gallery-sand);
+}
+:root:has([href*="/auth/login/"]) [data-ui="Badge"] + [href*="/auth/login/"],
+:root:has([href*="/auth/login/"]) [data-ui="Badge"] + [href*="/auth/login/"]:hover {
+  background: var(--gallery-brown);
+  color: var(--gallery-cream);
+}
+:root:has([href*="/auth/login/"]) [href*="/auth/login/"] * {
+  color: inherit;
+  font-weight: 600;
+}
+
+@media (min-width: 760px) {
+  :root:has([href*="/auth/login/"]) [data-ui="Flex"]:has(> [data-ui="Container"]) {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 6rem);
+  }
+  :root:has([href*="/auth/login/"]) [data-ui="Flex"]:has(> [data-ui="Container"])::before {
+    order: 1;
+    height: min(76vh, 30rem);
+  }
+  :root:has([href*="/auth/login/"]) h2::after {
+    font-size: 3.6rem;
+  }
+}

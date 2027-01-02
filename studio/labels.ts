@@ -6,6 +6,9 @@ const defineLabels = (namespace: string, resources: Record<string, string>) =>
 /** Plain words instead of "draft", "published" and "document". */
 export const labels = [
   defineLabels("studio", {
+    "login.logged-out.title": "Přihlas se prosím znovu",
+    "login.logged-out.session-expired": "Správa tě po čase sama odhlásila.",
+    "login.logged-out.generic": "Správa tě po čase sama odhlásila.",
     "document-status.last-published": "Naposledy uloženo na web",
     "document-status.not-published": "Zatím není na webu",
     "document-status.published": "Na webu od {{date}}",

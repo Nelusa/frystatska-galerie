@@ -5,6 +5,7 @@ import { palette } from "./palette"
 import "@fontsource/playfair-display/latin-500.css"
 import "@fontsource/playfair-display/latin-ext-500.css"
 import "./theme.css"
+import "./login.css"
 
 const built = buildTheme({
   palette,
@@ -33,8 +34,13 @@ export const theme: typeof built = {
   v2: built.v2 && { ...built.v2, color: onlyLight(built.v2.color) },
 }
 
-/** The newer parts of the Studio take the same colours from CSS. */
-export const colorVariables = `:root {${Object.entries(palette).map(([hue, tints]) =>
-  typeof tints === "string"
-    ? `--sui-${hue}: ${tints};`
-    : Object.entries(tints).map(([tint, color]) => `--sui-${hue}-${tint}: ${typeof color === "string" ? color : color.hex};`).join("")).join("")}}`
+/** The newer parts of the Studio take the same colours from CSS. The login screen needs them too, so they can't wait for a component. */
+if (typeof document !== "undefined") {
+  const colors = Object.entries(palette).map(([hue, tints]) =>
+    typeof tints === "string"
+      ? `--sui-${hue}: ${tints};`
+      : Object.entries(tints).map(([tint, color]) => `--sui-${hue}-${tint}: ${typeof color === "string" ? color : color.hex};`).join("")).join("")
+  const style = document.createElement("style")
+  style.textContent = `html:root {${colors}}`
+  document.head.append(style)
+}

@@ -3,7 +3,8 @@ import { defineConfig } from "sanity"
 import { structureTool } from "sanity/structure"
 
 import { resolveActions } from "./actions"
-import { Layout } from "./components/Layout"
+import { auth } from "./auth"
+import { GalleryIcon } from "./components/GalleryIcon"
 import { Navbar } from "./components/Navbar"
 import { labels } from "./labels"
 import { schemaTypes } from "./schemaTypes"
@@ -13,9 +14,11 @@ import { theme } from "./theme"
 export default defineConfig({
   name: "default",
   title: "Správa galerie",
+  icon: GalleryIcon,
 
   projectId: "lbgdxh20",
   dataset: "production",
+  auth,
 
   plugins: [csCZLocale(), structureTool({ title: "Galerie", structure })],
   i18n: { bundles: labels },
@@ -33,7 +36,7 @@ export default defineConfig({
     unstable_fieldActions: () => [],
   },
   theme,
-  studio: { components: { layout: Layout, navbar: Navbar } },
+  studio: { components: { navbar: Navbar } },
 
   // One person, one website. Nothing to plan, assign or release.
   releases: { enabled: false },
