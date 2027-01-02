@@ -149,19 +149,6 @@ html .sui-text-body1 {
 .gallery-home a:hover svg {
   transform: translateX(3px);
 }
-/* Next to a list or a form the menu steps aside. */
-[data-ui="PaneLayout"] > :has(.gallery-home):not(:last-child) {
-  flex-grow: 0 !important;
-  flex-basis: 340px !important;
-  max-width: 340px !important;
-}
-/* On a tablet it would stay as an empty strip, the name of the gallery at the top leads back to it. */
-[data-ui="PaneLayout"] > :has([hidden] .gallery-home) {
-  display: none !important;
-}
-@container (max-width: 300px) {
-  .gallery-home h1 { font-size: 2.1rem; }
-}
 @container (min-width: 700px) {
   .gallery-home h1 {
     font-size: 4rem;
@@ -456,6 +443,10 @@ html .sui-text-body1 {
   line-height: 1.5;
 }
 
+/* The hint about the date covers the next row of the list. */
+:root:has([data-testid="document-list-pane"] [data-ui="PreviewCard"]:hover) :is([data-ui="Tooltip"], [data-ui="Tooltip__card"]) {
+  display: none;
+}
 /* A hint that opens under a finger only covers the next row. */
 @media (hover: none) {
   [data-ui="Tooltip"],
@@ -646,4 +637,104 @@ html .sui-text-body1 {
 }
 @media (prefers-reduced-motion: reduce) {
   .gallery-straighten * { transition: none !important; animation: none !important; }
+}
+
+/*
+ * The columns. The Studio counts their widths again with every click and folds one when its title is clicked.
+ * Here the menu is a screen of its own, the list keeps one width and the form takes the rest.
+ */
+.gallery-navbar :is(.gallery-to-menu, .gallery-to-list) {
+  display: none;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  margin-right: auto;
+  padding: 0;
+  font: 600 .94rem/1.35 var(--gallery-sans);
+}
+.gallery-navbar button[data-goes-back] svg { font-size: 1.45rem; transition: transform .2s ease; }
+.gallery-navbar button[data-goes-back]:hover svg { transform: translateX(-3px); }
+@media (min-width: 601px) {
+  :root:has([data-pane-index="1"]):not(:has([data-ui="DocumentListPane"][data-pane-collapsed])) .gallery-navbar .gallery-to-menu,
+  :root:has([data-ui="DocumentListPane"][data-pane-collapsed]) .gallery-navbar .gallery-to-list { display: flex; }
+  :root:has([data-pane-index="1"]) .gallery-navbar .gallery-name { margin-right: 1.75rem; }
+  [data-ui="PaneLayout"] > :not([data-pane-index]),
+  [data-ui="PaneLayout"] > :has(.gallery-home):not(:last-child),
+  [data-ui="PaneLayout"] > [data-ui="DocumentListPane"][data-pane-collapsed] {
+    display: none !important;
+  }
+  [data-ui="PaneLayout"] > [data-ui="DocumentListPane"] {
+    flex: none !important;
+    width: clamp(300px, 34vw, 420px) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+  [data-ui="PaneLayout"] > [data-testid="document-pane"] {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+  [data-testid="pane-header"] [data-ui="Card"][tabindex] { pointer-events: none; }
+  [data-ui="PaneLayout"]:has(> [data-ui="DocumentListPane"]:last-child)::after {
+    content: "Vyber dílo v seznamu, nebo přidej nové.";
+    flex: 1;
+    align-self: center;
+    padding: 2rem;
+    color: var(--gallery-quiet);
+    font: 400 1.06rem/1.5 var(--gallery-sans);
+    text-align: center;
+  }
+}
+
+/* Movement. Every part keeps its place, only what really changes flows over. */
+.gallery-navbar { view-transition-name: gallery-navbar; }
+[data-pane-index]:has(> * .gallery-home) { view-transition-name: gallery-home; }
+[data-pane-index][data-ui="DocumentListPane"] { view-transition-name: gallery-list; }
+[data-pane-index][data-testid="document-pane"] { view-transition-name: gallery-document; }
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: .32s; animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+::view-transition-old(*) { animation: gallery-leave .16s ease-out both; }
+::view-transition-new(*) { animation: gallery-appear .32s ease-out both; }
+/* These two stay on the screen, fading them would only make them blink. */
+::view-transition-old(gallery-navbar) { display: none; }
+::view-transition-new(gallery-navbar) { animation: none; }
+::view-transition-new(gallery-home),
+::view-transition-new(gallery-document) { animation-name: gallery-come; }
+[data-direction="back"]::view-transition-new(gallery-home) { animation-name: gallery-return; }
+@media (min-width: 601px) {
+  /* The list stays next to the form, only the chosen row changes. */
+  ::view-transition-old(gallery-list) { animation: none; }
+  ::view-transition-old(gallery-list):only-child { animation: gallery-leave .16s ease-out both; }
+}
+@media (max-width: 600px) {
+  ::view-transition-new(gallery-list) { animation-name: gallery-come; }
+  [data-direction="back"]::view-transition-new(gallery-list) { animation-name: gallery-return; }
+}
+@keyframes gallery-leave { to { opacity: 0; } }
+@keyframes gallery-come { from { opacity: 0; transform: translateX(22px); } }
+@keyframes gallery-return { from { opacity: 0; transform: translateX(-22px); } }
+
+[data-testid="form-view"],
+[data-testid="form-view"] [data-testid^="field-"],
+[data-testid="document-list-pane"] [data-testid="default-preview"],
+[data-testid="document-list-pane"] [data-testid="Media"] > img,
+.gallery-photo-actions,
+[data-ui="Dialog"],
+[data-ui="Popover"],
+[data-ui="Toast"] {
+  animation: gallery-appear .3s ease-out;
+}
+[data-ui="Button"], [data-ui="PreviewCard"], [data-ui="TextInput"] *, [data-ui="MenuItem"],
+.gallery-status button, .gallery-photo-actions button, .gallery-straighten button,
+.gallery-navbar .gallery-link {
+  transition: background-color .25s, color .25s, border-color .25s, box-shadow .25s, opacity .25s, text-decoration-color .25s;
+}
+.gallery-straighten { transition: opacity .2s ease-out; }
+.gallery-straighten[open] { animation: gallery-appear .25s ease-out; }
+.gallery-straighten[data-closing="true"] { opacity: 0; }
+.gallery-straighten-photo { animation: gallery-appear .35s ease-out; }
+.gallery-straighten-lens { animation: gallery-appear .15s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(*) { animation-name: gallery-appear !important; }
+  .gallery-navbar button[data-goes-back] svg { transition: none; }
 }

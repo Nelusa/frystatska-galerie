@@ -49,6 +49,9 @@ Návrh rohů je jen pomůcka: z dvanácti obrazů na webu trefil osm, u zbylých
 Obrazy, které byly na webu už dřív, umí srovnat `npm run straighten:paintings` v hlavní složce. Sám od sebe jen uloží výsledky
 do `scripts/straightened`. Na web je zapíše až s `-- --write`, a to jen po výslovném souhlasu Nely.
 
+Rozložení sloupců si Sanity při každém kliknutí přepočítává, proto ho drží na místě konec `theme/theme.css`: menu je samostatná
+obrazovka, seznam má pořád stejnou šířku a formulář zabere zbytek. Přechody mezi obrazovkami spouští `transitions.ts`.
+
 Vzhled se opírá o značky, které má Sanity ve svém HTML. Po aktualizaci Sanity se proto vždycky podívej na
 přihlášení, seznam děl a formulář. Když některá značka zmizí, ta část bude vypadat obyčejně, ale fungovat bude dál.
 

@@ -52,6 +52,7 @@ export function StraightenDialog({ assetRef, savedCorners, onSave, onClose }: St
   const [active, setActive] = useState<number | null>(null)
   const [result, setResult] = useState<{ url: string; blob: Blob } | null>(null)
   const [problem, setProblem] = useState("")
+  const [isClosing, setIsClosing] = useState(false)
   // Width alone. With a height too, the address would cut the photo to that shape.
   const url = createImageUrlBuilder(client).image(assetRef).width(largest).fit("max").format("jpg").quality(92).url()
 
@@ -59,6 +60,12 @@ export function StraightenDialog({ assetRef, savedCorners, onSave, onClose }: St
   useEffect(() => () => {
     if (result) URL.revokeObjectURL(result.url)
   }, [result])
+
+  /** Fades away first. */
+  const leave = (done: () => void) => {
+    setIsClosing(true)
+    setTimeout(done, 200)
+  }
 
   const onLoad = () => {
     if (!image.current || step !== "loading") return
@@ -123,7 +130,7 @@ export function StraightenDialog({ assetRef, savedCorners, onSave, onClose }: St
     setStep("saving")
     try {
       const { _id } = await client.assets.upload("image", result.blob, { filename: "srovnany-obraz.jpg" })
-      onSave(_id, corners)
+      leave(() => onSave(_id, corners))
     } catch {
       setProblem("Nepodařilo se to uložit. Zkontroluj internet a zkus to znovu.")
       setStep("result")
@@ -138,10 +145,11 @@ export function StraightenDialog({ assetRef, savedCorners, onSave, onClose }: St
       ref={dialog}
       className="gallery-straighten"
       aria-labelledby="gallery-straighten-title"
+      data-closing={isClosing}
       onKeyDown={event => event.stopPropagation()}
       onCancel={event => {
         event.preventDefault()
-        if (step !== "saving") onClose()
+        if (step !== "saving") leave(onClose)
       }}>
       <header>
         <h2 id="gallery-straighten-title">{isResult ? "Takhle bude na webu" : "Srovnat obraz"}</h2>
@@ -222,7 +230,7 @@ export function StraightenDialog({ assetRef, savedCorners, onSave, onClose }: St
             onClick={makeResult}>{step === "working" ? "Srovnávám…" : "Srovnat"}</button>
           <button
             type="button"
-            onClick={onClose}>Nechat, jak je</button>
+            onClick={() => leave(onClose)}>Nechat, jak je</button>
         </>}
       </footer>
     </dialog>
