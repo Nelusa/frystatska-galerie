@@ -3,7 +3,7 @@ import { getCategoryMetadata } from "@/lib/metadata"
 import { toPiece } from "@/lib/pieces"
 import { getGifts } from "@/lib/sanity"
 
-const description = "Drobnosti pro radost, které u nás v galerii najdete."
+const description = "Drobné dárky z naší galerie v Karviné."
 
 export const generateMetadata = () => getCategoryMetadata("gifts", description)
 

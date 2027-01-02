@@ -45,7 +45,7 @@ export const galleryInfo = defineType({
     defineField({
       name: "email",
       title: "E-mail",
-      description: "Když tu nic nebude, web nabídne jen telefon.",
+      description: "Když ho nevyplníš, bude na webu jen telefon.",
       type: "string",
       validation: Rule => Rule.email().error("Tenhle e-mail nevypadá správně."),
     }),

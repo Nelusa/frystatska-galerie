@@ -110,7 +110,7 @@ export function StraightenDialog({ assetRef, savedCorners, onSave, onClose }: St
 
   const makeResult = async () => {
     if (!image.current) return
-    if (!areCornersUsable(corners)) return setProblem("Rohy jsou překřížené. Dej každý na jeho roh rámu.")
+    if (!areCornersUsable(corners)) return setProblem("Rohy jsou překřížené. Přetáhni každý na správný roh rámu.")
     setProblem("")
     setStep("working")
     // Lets the button change first, the work takes a moment on a phone.

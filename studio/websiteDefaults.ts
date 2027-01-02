@@ -14,7 +14,7 @@ export const galleryInfoDefaults = {
 export const homepageDefaults = {
   hero: {
     title: "Fryštátská galerie",
-    subtitle: "Obrazy, keramika a sklo v srdci Fryštátu. Zastavte se u nás a prohlédněte si, co právě máme v galerii.",
+    subtitle: "Obrazy, keramika a sklo ve Fryštátě. Zastavte se u nás a podívejte se, co tu právě máme.",
   },
   aboutSection: {
     title: "O galerii",
