@@ -1,6 +1,7 @@
 import { defineField, defineType } from "sanity"
 
 import { DocumentInput } from "../components/DocumentInput"
+import { RowPhoto } from "../components/RowPhoto"
 import { StatusInput } from "../components/StatusInput"
 import { productSlug } from "./productSlug"
 
@@ -147,17 +148,13 @@ const defineProduct = ({ name, title, artistTitle, subcategories, extraFields = 
     defineField({ name: "published", type: "boolean", initialValue: true, hidden: true }),
     defineField({ name: "slug", type: "slug", hidden: true, options: { source: "title", slugify: productSlug } }),
   ],
-  orderings: [
-    { name: "newest", title: "Od nejnovějších", by: [{ field: "_createdAt", direction: "desc" }] },
-    { name: "title", title: "Podle názvu", by: [{ field: "title", direction: "asc" }] },
-  ],
   preview: {
     select: { title: "title", price: "price", inStock: "inStock", media: "image" },
     prepare: ({ title, price, inStock, media }) => ({
       title: title || "Bez názvu",
       subtitle: [inStock === false && "Prodáno", price ? `${price.toLocaleString("cs-CZ")} Kč` : "Cena na dotaz"]
         .filter(Boolean).join(" · "),
-      media,
+      media: <RowPhoto image={media} />,
     }),
   },
 })

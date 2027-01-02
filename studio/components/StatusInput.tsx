@@ -1,4 +1,3 @@
-import { Button, Grid, Stack, Text } from "@sanity/ui"
 import { set, type BooleanInputProps } from "sanity"
 
 const options = [
@@ -9,38 +8,25 @@ const options = [
 /** Two plain answers instead of a switch, this is what changes most often. */
 export function StatusInput({ value, onChange, readOnly, schemaType }: BooleanInputProps) {
   return (
-    <Stack
+    <div
+      className="gallery-status"
       role="group"
-      aria-label={schemaType.title}
-      gap={4}>
+      aria-label={schemaType.title}>
       {/* The Studio leaves the title and the description of a yes or no question to its input. */}
-      <Stack gap={3}>
-        <Text
-          size={2}
-          weight="medium">{schemaType.title}</Text>
-        <Text
-          size={2}
-          muted>{schemaType.description}</Text>
-      </Stack>
-      <Grid
-        gridTemplateColumns={2}
-        gap={2}>
-        {options.map(option => {
-          const isSelected = (value !== false) === option.value
-          return (
-            <Button
-              key={option.label}
-              text={option.label}
-              fontSize={2}
-              padding={4}
-              disabled={readOnly}
-              aria-pressed={isSelected}
-              mode={isSelected ? "default" : "ghost"}
-              tone={isSelected ? "primary" : "default"}
-              onClick={() => onChange(set(option.value))} />
-          )
-        })}
-      </Grid>
-    </Stack>
+      <p className="gallery-status-title">{schemaType.title}</p>
+      <p className="gallery-status-description">{schemaType.description}</p>
+      <div className="gallery-status-options">
+        {options.map(option => (
+          <button
+            key={option.label}
+            type="button"
+            disabled={readOnly}
+            aria-pressed={(value !== false) === option.value}
+            onClick={() => onChange(set(option.value))}>
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }

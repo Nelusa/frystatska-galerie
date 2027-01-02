@@ -3,7 +3,7 @@
 Správu otevřeš na adrese **frystatska-galerie.vercel.app/sprava**. Funguje na mobilu i na počítači.
 Přihlásíš se stejným účtem, na který ti přišla pozvánka.
 
-Ať děláš cokoliv, končí to vždycky zeleným tlačítkem **Uložit na web**. Dokud na něj neklikneš,
+Ať děláš cokoliv, končí to vždycky velkým tlačítkem **Uložit na web**. Dokud na něj neklikneš,
 nikdo jiný změnu neuvidí a nic se neztratí, zůstane to rozepsané.
 
 ## Prodala jsem obraz
@@ -17,7 +17,7 @@ Když se prodej zruší, stejně ho vrátíš zpátky na **V nabídce**. Všechn
 
 ## Mám nové dílo
 
-1. Vyber, co to je, třeba **Keramika**, a nahoře ťukni na **+**.
+1. Vyber, co to je, třeba **Keramika**, a nahoře ťukni na **+ Přidat**.
 2. **Přidat fotku.** Na telefonu ji můžeš rovnou vyfotit.
 3. Napiš název a cenu. Bez ceny se na webu ukáže „Cena na dotaz“.
 4. **Uložit na web.**

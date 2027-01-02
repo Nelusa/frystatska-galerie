@@ -1,0 +1,462 @@
+/* The Studio dressed as the home page of the website: paper, hairlines, square corners, Playfair. */
+:root {
+  color-scheme: only light !important;
+  --lightningcss-light: initial !important;
+  --lightningcss-dark: !important;
+  --gallery-serif: "Playfair Display", Georgia, serif;
+  --gallery-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --gallery-paper: var(--sui-gray-50);
+  --gallery-sand: var(--sui-gray-100);
+  --gallery-line: var(--sui-gray-200);
+  --gallery-quiet: var(--sui-gray-600);
+  --gallery-ink: var(--sui-gray-800);
+  --gallery-brown: var(--sui-blue-500);
+  --gallery-brown-hover: var(--sui-blue-600);
+  --gallery-cream: var(--sui-white);
+}
+
+html:root {
+  --sui-backdrop: var(--gallery-paper);
+  --sui-radius-1: 0;
+  --sui-radius-2: 0;
+  --sui-radius-3: 0;
+  --sui-radius-4: 0;
+  --sui-radius-5: 0;
+  --sui-radius-6: 0;
+  --sui-focus-outline: 2px solid var(--gallery-brown);
+}
+
+body {
+  background: var(--gallery-paper);
+  color: var(--gallery-ink);
+}
+
+/* The everyday text one step bigger (13px to 15px), so it reads well on a phone. */
+html .sui-text-body1 {
+  --sui-body-1: var(--sui-body-2);
+  --sui-trim: -6px;
+}
+
+/* Our own parts */
+.gallery-navbar {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 60px;
+  padding-inline: 1.25rem .5rem;
+  border-bottom: 1px solid var(--gallery-line);
+  background: var(--gallery-paper);
+}
+.gallery-navbar button,
+.gallery-status button {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.gallery-navbar .gallery-name {
+  margin-right: auto;
+  padding: .6rem 0;
+  font: 500 1.22rem/1.2 var(--gallery-serif);
+  letter-spacing: -.02em;
+}
+.gallery-navbar .gallery-link {
+  padding: .8rem .6rem;
+  color: inherit;
+  font: 600 .84rem/1.35 var(--gallery-sans);
+  text-decoration: underline;
+  text-decoration-color: var(--gallery-line);
+  text-underline-offset: .35em;
+}
+.gallery-navbar .gallery-link:hover {
+  text-decoration-color: currentColor;
+}
+.gallery-navbar .gallery-icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 1.45rem;
+}
+.gallery-navbar :focus-visible,
+.gallery-home :focus-visible,
+.gallery-status :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.gallery-home {
+  container-type: inline-size;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 1.9rem 1.25rem 3rem;
+  color: var(--gallery-ink);
+}
+.gallery-home h1 {
+  margin: 0 0 1.5rem;
+  font: 500 2.6rem/1.02 var(--gallery-serif);
+  letter-spacing: -.05em;
+}
+.gallery-home a {
+  color: inherit;
+  text-decoration: none;
+}
+.gallery-home-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .35rem 1rem;
+}
+.gallery-home-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #e9dbc9;
+}
+.gallery-home-caption,
+.gallery-home-rows a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem;
+  border-bottom: 1px solid var(--gallery-line);
+  font: 500 1.14rem/1.15 var(--gallery-serif);
+  letter-spacing: -.01em;
+}
+.gallery-home-caption {
+  min-height: 3.1rem;
+}
+.gallery-home-rows {
+  margin-top: 1.4rem;
+}
+.gallery-home-rows a {
+  min-height: 3.75rem;
+  font-size: 1.28rem;
+}
+.gallery-home-rows a:first-child {
+  border-top: 1px solid var(--gallery-line);
+}
+.gallery-home svg {
+  flex: none;
+  font-size: 1.45rem;
+  transition: transform .2s ease;
+}
+.gallery-home a:hover svg {
+  transform: translateX(3px);
+}
+/* Next to a list or a form the menu steps aside. */
+[data-ui="PaneLayout"] > :has(.gallery-home):not(:last-child) {
+  flex-grow: 0 !important;
+  flex-basis: 340px !important;
+  max-width: 340px !important;
+}
+/* On a tablet it would stay as an empty strip, the name of the gallery at the top leads back to it. */
+[data-ui="PaneLayout"] > :has([hidden] .gallery-home) {
+  display: none !important;
+}
+@container (max-width: 300px) {
+  .gallery-home h1 { font-size: 2.1rem; }
+}
+@container (min-width: 700px) {
+  .gallery-home h1 {
+    font-size: 4rem;
+    margin-block: 1rem 2rem;
+  }
+  .gallery-home-photos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+}
+
+.gallery-status p {
+  margin: 0;
+  font: 400 .94rem/1.5 var(--gallery-sans);
+}
+.gallery-status .gallery-status-title {
+  font-weight: 600;
+}
+.gallery-status .gallery-status-description {
+  margin-top: .15rem;
+  color: var(--gallery-quiet);
+}
+.gallery-status-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: .8rem;
+  border: 1px solid var(--gallery-brown);
+}
+.gallery-status button {
+  min-height: 52px;
+  font: 600 .94rem/1.35 var(--gallery-sans);
+}
+.gallery-status button[aria-pressed="true"] {
+  background: var(--gallery-brown);
+  color: var(--gallery-cream);
+}
+.gallery-status button:disabled {
+  cursor: default;
+  opacity: .6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-home svg { transition: none; }
+}
+
+/*
+ * The Studio's own parts. They carry their sizes in classes and inline styles, so a few rules need !important.
+ * A rule that stops matching after an update only brings back the plain look of that part.
+ */
+
+/* One header with the way back and the name. The bar above it is for versions and links, nobody needs it here. */
+[data-sanity-document-toolbar],
+[data-testid="form-view"] > [data-ui="FormRow"]:has([data-testid="document-panel-document-title"]) {
+  display: none !important;
+}
+[data-testid="pane-header"] [data-ui="Card"] > [data-ui="Flex"] > [data-ui="Flex"] {
+  align-items: center;
+  min-height: 44px;
+  padding-block: .35rem;
+}
+[data-testid="pane-header"] [data-ui="Text"]:not(a *) {
+  --sui-trim: 0;
+  overflow: visible;
+  color: var(--gallery-ink);
+  font: 500 1.6rem/1.4 var(--gallery-serif);
+  letter-spacing: -.035em;
+}
+[data-testid="pane-header"] [data-ui="Text"]:not(a *) :is(span, button) {
+  font: inherit;
+  letter-spacing: inherit;
+}
+[data-testid="pane-header"] a[data-ui="Button"] {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--gallery-ink);
+}
+[data-testid="pane-header"] a[data-ui="Button"] * {
+  color: inherit;
+}
+[data-testid="pane-header"] svg {
+  font-size: 1.5rem;
+}
+[data-testid="pane-header"] a[data-testid="action-intent-button"] {
+  grid-auto-flow: column;
+  padding-inline: .25rem 1rem;
+  background: var(--gallery-brown);
+  color: var(--gallery-cream);
+}
+[data-testid="pane-header"] a[data-testid="action-intent-button"]:hover {
+  background: var(--gallery-brown-hover);
+}
+[data-testid="pane-header"] a[data-testid="action-intent-button"]::after {
+  content: attr(aria-label);
+  font: 600 .94rem/1.35 var(--gallery-sans);
+}
+
+/* The list of works */
+[data-testid="document-list-pane"] [data-ui="PreviewCard"]:is([data-selected], [data-pressed]) {
+  background: var(--gallery-sand);
+}
+[data-testid="document-list-pane"] [data-testid="default-preview"] {
+  height: auto !important;
+  padding-block: .85rem !important;
+  border-bottom: 1px solid var(--gallery-line);
+}
+[data-testid="document-list-pane"] [data-testid="default-preview"] > [data-ui="Flex"] {
+  gap: 1rem;
+}
+[data-testid="document-list-pane"] [data-testid="Media"] {
+  width: 84px;
+  height: 84px;
+}
+[data-testid="document-list-pane"] [data-testid="Media"] > span[data-border] {
+  display: none;
+}
+[data-testid="document-list-pane"] [data-testid="Media"] > :is(img, .gallery-row-empty) {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--gallery-sand);
+  color: var(--gallery-quiet);
+  font: 400 .75rem/1.3 var(--gallery-sans);
+}
+[data-testid="document-list-pane"] [data-testid="default-preview__header"] {
+  gap: .3rem;
+}
+[data-testid="document-list-pane"] [data-testid="default-preview__header"] [data-ui="Text"] {
+  --sui-trim: 0;
+  color: var(--gallery-quiet) !important;
+  font: 400 .9rem/1.4 var(--gallery-sans);
+}
+[data-testid="document-list-pane"] [data-testid="default-preview__header"] [data-ui="Text"]:first-child {
+  color: var(--gallery-ink) !important;
+  font: 500 1.14rem/1.25 var(--gallery-serif);
+  letter-spacing: -.01em;
+}
+[data-testid="document-list-pane"] [data-testid="default-preview__header"] [data-ui="Text"]:first-child span {
+  white-space: normal;
+}
+/* Every piece is on the website, only the ones with an unfinished change are worth a word. */
+[data-testid="document-status-indicator"] [data-status] {
+  display: none;
+}
+[data-testid="document-status-indicator"]:has([data-status="draft"])::after {
+  content: "Neuloženo";
+  color: var(--sui-yellow-600);
+  font: 600 .8rem/1.3 var(--gallery-sans);
+}
+
+/* Forms. Text under 16px would make an iPhone zoom in on every tap into a field. */
+[data-testid="document-panel-scroller"] > div {
+  padding-top: .5rem;
+}
+[data-testid="change-bar"] {
+  display: none;
+}
+[data-testid="form-view"] > [data-ui="VStack"] {
+  gap: 2.25rem !important;
+}
+[data-testid="form-view"] [data-ui="fieldHeaderContentBox"] .sui-weight-medium {
+  --sui-medium: 600;
+  font-weight: 600;
+}
+[data-testid="form-view"] :is(input, textarea, select) {
+  font-size: 16px;
+}
+[data-testid="form-view"] [data-ui="TextInput"] input {
+  min-height: 48px;
+}
+
+[data-testid="form-view"] fieldset button {
+  text-align: left;
+}
+[data-testid="form-view"] [data-testid="select-date-button"] {
+  min-width: 38px;
+  min-height: 36px;
+}
+[data-testid="form-view"] [data-ui="Inline"][data-buttons] button {
+  display: grid !important;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+[data-testid="form-view"] [data-ui="Flex"]:has(> [data-testid^="file-input-upload-button"]) {
+  flex: 1;
+  gap: .5rem;
+}
+[data-testid="form-view"] [data-ui="Flex"]:has(> [data-testid^="file-input-upload-button"]) > * {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 48px;
+}
+[data-testid="form-view"] [data-testid^="file-input-upload-button"] {
+  background: var(--gallery-brown);
+  color: var(--gallery-cream);
+}
+[data-testid="form-view"] [data-testid^="file-input-upload-button"]:hover {
+  background: var(--gallery-brown-hover);
+}
+[data-testid="form-view"] [data-testid^="file-input-upload-button"] * {
+  color: inherit !important;
+}
+
+/* One big button to save. What is only written down and not on the website yet would sound like saved, so it stays silent. */
+[data-testid="pane-footer"] > [data-ui="Card"] {
+  border-top: 1px solid var(--gallery-line);
+}
+[data-testid="pane-footer"] button[aria-hidden="true"],
+[data-testid="pane-footer"] [data-ui="Flex"] > [data-ui="Flex"]:not(:has([data-testid^="action-u"])) {
+  display: none;
+}
+[data-testid="pane-footer"] button {
+  min-width: 52px;
+  min-height: 52px;
+}
+[data-testid="pane-footer"] [data-testid^="action-u"] {
+  min-width: 15rem;
+}
+[data-testid="pane-footer"] [data-testid^="action-u"] [data-ui="Text"] {
+  font: 600 1rem/1.35 var(--gallery-sans);
+}
+[data-testid="pane-footer"] [data-testid^="action-u"] [data-ui="Text"]:has(svg) {
+  display: none;
+}
+[data-testid="pane-footer"] [data-testid^="action-u"]:disabled {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--gallery-line);
+}
+[data-testid="pane-footer"] [data-testid^="action-u"]:disabled * {
+  color: var(--gallery-quiet);
+}
+@media (max-width: 640px) {
+  [data-testid="pane-footer"] :is([data-ui="Flex"], [data-ui="VStack"]):has([data-testid^="action-u"]) {
+    flex: 1 1 100% !important;
+    max-width: none !important;
+  }
+  [data-testid="pane-footer"] [data-testid^="action-u"] {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* Windows, menus and messages */
+[data-ui="DialogHeader"] [data-ui="Text"]:not(button *) {
+  font: 500 1.4rem/1.3 var(--gallery-serif);
+  letter-spacing: -.03em;
+}
+[data-ui="DialogHeader"] button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+}
+[data-ui="DialogHeader"] button,
+[data-ui="DialogFooter"] button,
+[data-ui="MenuItem"] {
+  min-height: 44px;
+}
+[data-ui="DialogFooter"] button {
+  padding-inline: .5rem;
+}
+[data-ui="MenuItem"] {
+  display: grid;
+  align-items: center;
+}
+[data-ui="MenuItem"] :is([data-ui="Hotkeys"], [data-ui="KBD"]),
+[id^="deletion-confirmation"] [data-ui="Card"]:has(> [data-ui="VStack"] > [data-testid="default-preview"]) {
+  display: none;
+}
+[data-ui="Toast"] {
+  border-radius: 0 !important;
+  background: var(--gallery-ink) !important;
+  box-shadow: none !important;
+  color: var(--gallery-cream) !important;
+}
+[data-ui="Toast"][data-tone="critical"] {
+  background: var(--sui-red-600) !important;
+}
+[data-ui="Toast"] [data-ui="Card"] {
+  display: none !important;
+}
+[data-ui="Toast"] button {
+  background: none !important;
+}
+[data-ui="Toast"] * {
+  color: inherit !important;
+}
+[data-ui="Toast"] [data-ui="Text"] {
+  line-height: 1.5;
+}
+
+/* A hint that opens under a finger only covers the next row. */
+@media (hover: none) {
+  [data-ui="Tooltip"],
+  [data-ui="Tooltip__card"] {
+    display: none;
+  }
+}

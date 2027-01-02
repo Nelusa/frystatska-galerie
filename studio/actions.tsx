@@ -16,15 +16,6 @@ const isProduct = (type: string) => productKinds.some(({ name }) => name === typ
 const createSlug = (title: string, id: string) =>
   ({ _type: "slug", current: [productSlug(title), id.slice(-4).toLowerCase()].filter(Boolean).join("-") })
 
-const labelled = (original: DocumentActionComponent, label: string): DocumentActionComponent => {
-  const Labelled: DocumentActionComponent = props => {
-    const result = original(props)
-    return result && { ...result, label }
-  }
-  Labelled.action = original.action
-  return Labelled
-}
-
 const failed = { status: "error", title: "Nepodařilo se uložit", description: "Zkontroluj internet a zkus to znovu." } as const
 
 /** One button that says what is missing, gives a new piece its address and tells when it is done. */
@@ -83,7 +74,7 @@ const withSaving = (original: DocumentActionComponent): DocumentActionComponent 
     return {
       ...result,
       label: step === "idle" ? "Uložit na web" : "Ukládám…",
-      tone: "positive",
+      tone: "primary",
       title: undefined,
       disabled: step !== "idle",
       onHandle: save,
@@ -98,15 +89,13 @@ const replacements = new WeakMap<DocumentActionComponent, DocumentActionComponen
 const replaceOnce = (original: DocumentActionComponent) => {
   const existing = replacements.get(original)
   if (existing) return existing
-  const replacement = original.action === "publish" ? withSaving(original)
-    : original.action === "unpublish" ? labelled(original, "Stáhnout z webu")
-      : original
+  const replacement = original.action === "publish" ? withSaving(original) : original
   replacements.set(original, replacement)
   return replacement
 }
 
 /** Duplicating is left out on purpose: the copy would keep the address of the original. */
 export const resolveActions: DocumentActionsResolver = (previous, { schemaType }) => {
-  const allowed = isProduct(schemaType) ? ["publish", "discardChanges", "unpublish", "delete"] : ["publish", "discardChanges"]
+  const allowed = isProduct(schemaType) ? ["publish", "discardChanges", "delete"] : ["publish", "discardChanges"]
   return previous.filter(({ action }) => action && allowed.includes(action)).map(replaceOnce)
 }
