@@ -43,6 +43,10 @@ const nextConfig: NextConfig = {
           destination: "/about/:path*"
         },
         {
+          source: "/moje-stena",
+          destination: "/wall"
+        },
+        {
           source: "/fotky/:path*",
           destination: "/photos/:path*"
         }

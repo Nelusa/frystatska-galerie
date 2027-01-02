@@ -14,8 +14,8 @@ export function SiteNotice({ text, until }: GalleryNotice) {
   return (
     <aside
       aria-label="Oznámení"
-      className="bg-primary px-4 py-3 text-center text-sm font-medium text-primary-foreground">
-      <p className="mx-auto max-w-3xl whitespace-pre-line">{text}</p>
+      className="notice">
+      <p className="mx-auto max-w-[1320px]">{text}</p>
     </aside>
   )
 }

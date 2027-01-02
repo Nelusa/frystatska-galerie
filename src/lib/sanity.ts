@@ -59,6 +59,8 @@ const productFields = `
   giftWrapping,
   occasions,
   collection,
+  // The Studio keeps the photo as it was taken next to the straightened one.
+  "isStraightened": defined(originalPhoto.asset),
   ${categorySelect}
 `
 
@@ -100,6 +102,7 @@ export interface BaseArtwork {
   giftWrapping?: boolean
   occasions?: string[]
   collection?: string
+  isStraightened?: boolean
   category: string
 }
 

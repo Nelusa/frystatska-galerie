@@ -1,5 +1,4 @@
-import { PhotoGallery } from "@/components/gallery/PhotoGallery"
-import { Text } from "@/components/ui/text"
+import { PhotoWall } from "@/components/photos/PhotoWall"
 import { galleryPhotos } from "@/config/galleryPhotos"
 
 import type { Metadata } from "next"
@@ -12,29 +11,12 @@ export const metadata: Metadata = {
 
 export default function GalleryPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-secondary/20">
-      <section className="py-16 md:py-20">
-        <div className="container mx-auto px-4 max-w-7xl">
-          <div className="text-center mb-12">
-            <Text
-              as="h1"
-              variant="hero"
-              className="mb-4 tracking-tighter">
-              Fotky naší galerie
-            </Text>
-            <Text
-              variant="description"
-              color="neutral"
-              className="max-w-2xl mx-auto">
-              Podívejte se, jak to u nás ve Fryštátské galerii vypadá
-            </Text>
-          </div>
-
-          <PhotoGallery
-            images={galleryPhotos}
-            columns={3} />
-        </div>
-      </section>
+    <div className="wrap page">
+      <div className="page-head">
+        <h1 className="h1">Jak to u&nbsp;nás vypadá</h1>
+        <p className="lead">Ťukněte na fotku a uvidíte ji celou.</p>
+      </div>
+      <PhotoWall photos={galleryPhotos} />
     </div>
   )
 }

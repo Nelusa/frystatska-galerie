@@ -1,6 +1,7 @@
 import { categories, type ProductType } from "@/config/categories"
 import { siteName } from "@/config/site"
 
+import { getArtistName } from "./artist"
 import { formatPrice, getFilledCategories, getProductBySlug, truncateText, urlFor } from "./sanity"
 import { hasSanityImage } from "./sanityImage"
 
@@ -22,7 +23,7 @@ export async function getProductMetadata(type: ProductType, slug: string): Promi
   const product = await getProductBySlug(slug, type)
   if (!product) return {}
 
-  const title = [product.title, product.artist].filter(Boolean).join(", ")
+  const title = [product.title, getArtistName(product.artist)].filter(Boolean).join(", ")
   const details = [product.technique, product.dimensions, formatPrice(product.price)].filter(Boolean).join(", ")
   return {
     title,
@@ -36,7 +37,7 @@ export async function getProductMetadata(type: ProductType, slug: string): Promi
         locale: "cs_CZ",
         images: [{
           // The whole piece with margins. Without ignoreImageParams the library crops it to the shape first.
-          url: urlFor(product.image).ignoreImageParams().width(1200).height(630).fit("fill").bg("f4f1ec").format("jpg").url(),
+          url: urlFor(product.image).ignoreImageParams().width(1200).height(630).fit("fill").bg("f7f1e7").format("jpg").url(),
           width: 1200,
           height: 630,
           alt: product.title,

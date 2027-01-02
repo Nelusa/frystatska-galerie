@@ -64,3 +64,21 @@ export function isNoticeOver({ until }: Pick<GalleryNotice, "until">, now = new 
   // Swedish dates are written YYYY-MM-DD, so they can be compared as texts.
   return until !== undefined && until < new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(now)
 }
+
+/** Czech visitors don't need the country code to read the number, the link keeps it. */
+export function shortPhone({ display }: GalleryInfo["phone"]): string {
+  return display.replace(/^\+420\s*/, "").replace(/ /g, "\u00a0")
+}
+
+/** The hours written out: "Pondělí až pátek", "9.30 až 16.30". A weekend with the same hours is one row. */
+export function getOpeningRows({ openingHours }: GalleryInfo): OpeningHoursDay[] {
+  const [weekdays, saturday, sunday] = openingHours.map(({ hours }) => hours
+    .replace(/(\d)–(\d)/g, "$1 až $2")
+    .replace(/^Zavřeno/, "zavřeno"))
+  return [
+    { label: "Pondělí až pátek", hours: weekdays },
+    ...(saturday === sunday
+      ? [{ label: "Sobota a neděle", hours: saturday }]
+      : [{ label: "Sobota", hours: saturday }, { label: "Neděle", hours: sunday }]),
+  ]
+}

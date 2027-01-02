@@ -3,7 +3,8 @@ import { ReactNode } from "react";
 import { Playfair_Display, Inter } from "next/font/google";
 
 import "./globals.css";
-import "./gallery-home.css";
+import "@/styles/pieces.css";
+import "@/styles/wall.css";
 import { PageContent } from "@/components/layout/PageContent";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -48,11 +49,11 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   const [filledCategories, info] = await Promise.all([getFilledCategories(), getGalleryInfo()]);
 
   return (
-    <html lang="cs">
-      <body
-        className={`${playfair.variable} ${inter.variable} font-sans antialiased`}
-      >
-        <div className="relative flex min-h-screen flex-col">
+    <html
+      lang="cs"
+      className={`${playfair.variable} ${inter.variable}`}>
+      <body>
+        <div className="site">
           {info.notice && !isNoticeOver(info.notice) && <SiteNotice {...info.notice} />}
           <SiteHeader filledCategories={filledCategories} />
           <PageContent>

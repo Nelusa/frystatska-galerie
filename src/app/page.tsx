@@ -1,204 +1,159 @@
-import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 
-import { ProductCard } from "@/components/products/ProductCard"
-import { galleryAddress } from "@/config/businessInfo"
+import { AuthorList, type AuthorPicture } from "@/components/home/AuthorList"
+import { ZodiacShelf, type SignPieces } from "@/components/home/ZodiacShelf"
+import { EveningSection } from "@/components/pieces/EveningSection"
+import { PieceGrid } from "@/components/pieces/PieceGrid"
+import { Rail } from "@/components/pieces/Rail"
+import { OpeningHours } from "@/components/shared"
 import { categories } from "@/config/categories"
-import { getCategoryUrl, getFeaturedArtworks, getFilledCategories, getGalleryInfo, getHomepageContent, urlFor } from "@/lib/sanity"
+import { countPaintings } from "@/lib/countPaintings"
+import { shortPhone } from "@/lib/galleryInfo"
+import { getPhotoUrl } from "@/lib/photo"
+import { toPiece, type Piece } from "@/lib/pieces"
+import { getAllProducts, getGalleryInfo, getHomepageContent, type AllProducts } from "@/lib/sanity"
 import { hasSanityImage } from "@/lib/sanityImage"
+import { getSignOfTitle, getSignOrder } from "@/lib/zodiac"
 
 import { homepageDefaults } from "../../studio/websiteDefaults"
 
 import type { Metadata } from "next"
 
-const categoryPhotos = {
-  artwork: { image: "/gallery/gallery-7.jpg", position: "center 78%" },
-  ceramics: { image: "/gallery/gallery-14.jpg", position: "center 64%" },
-  glass: { image: "/gallery/gallery-5.jpg", position: "center 50%" },
-  gifts: { image: "/gallery/gallery-3.jpg", position: "center 63%" },
-}
-
 export const metadata: Metadata = { alternates: { canonical: "/" } }
 
+/** One picture from each author, those with more pictures first. */
+function getAuthors(products: AllProducts[]): AuthorPicture[] {
+  const authors = new Map<string, AuthorPicture & { count: number }>()
+  for (const product of products) {
+    const { artist, title, price, href, isSold } = toPiece(product)
+    if (!artist || isSold || !hasSanityImage(product.image)) continue
+    const known = authors.get(artist)
+    if (known) known.count += 1
+    // Close enough to see the painting itself without the frame.
+    else authors.set(artist, { author: artist, title, price, href, photo: getPhotoUrl(product.image, 1280, { ratio: 1, inset: 0.16 }), count: 1 })
+  }
+  return [...authors.values()].sort((a, b) => b.count - a.count).slice(0, 6)
+}
+
+function getSigns(ceramics: Piece[]): SignPieces[] {
+  const signs = new Map<string, SignPieces>()
+  // Small tiles first, they fill their photo.
+  for (const piece of [...ceramics].sort((a, b) => a.hung.w - b.hung.w)) {
+    const name = getSignOfTitle(piece.title)
+    if (!name || !piece.photo || piece.isSold) continue
+    const sign = signs.get(name) ?? { name, photo: piece.photo, pieces: [] }
+    sign.pieces.push({ id: piece.id, label: piece.title, href: piece.href })
+    signs.set(name, sign)
+  }
+  return [...signs.values()].sort((a, b) => getSignOrder(a.name) - getSignOrder(b.name))
+}
+
+function getToday() {
+  const parts = new Intl.DateTimeFormat("en", { timeZone: "Europe/Prague", day: "numeric", month: "numeric" }).formatToParts(new Date())
+  const read = (type: "day" | "month") => Number(parts.find(part => part.type === type)?.value)
+  return { day: read("day"), month: read("month") }
+}
+
 export default async function Home() {
-  const [featured, content, filledCategories, { openingHours, phone }] = await Promise.all([
-    getFeaturedArtworks(), getHomepageContent(), getFilledCategories(), getGalleryInfo(),
-  ])
-  const aboutImage = content?.aboutSection?.image
-  const aboutText = content?.aboutSection?.text || homepageDefaults.aboutSection.text
+  const [products, content, info] = await Promise.all([getAllProducts(), getHomepageContent(), getGalleryInfo()])
+  // What the gallery recommends comes first.
+  const recommended = [...products].sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false))
+  const ofType = (type: AllProducts["_type"]) => recommended.filter(product => product._type === type)
+  const paintings = ofType("artwork")
+  const ceramics = ofType("ceramics").map(toPiece)
+  const signs = getSigns(ceramics)
+  const authors = getAuthors(paintings)
+  const hasZodiac = signs.length > 5
+  const shelves = (["ceramics", "glass", "gifts"] as const).filter(type => type !== "ceramics" || !hasZodiac)
 
   return (
-    <div className="gallery-home">
+    <>
       <section
-        className="gh-wrap gh-hero"
+        className="wrap hero"
         aria-labelledby="gallery-title">
-        <div className="gh-hero-copy">
-          <p className="gh-label"><span /> Galerie v Karviné-Fryštátě</p>
-          <h1 id="gallery-title">{content?.hero?.title || homepageDefaults.hero.title}</h1>
-          <p className="gh-intro">{content?.hero?.subtitle || homepageDefaults.hero.subtitle}</p>
-          <div className="gh-actions">
+        <div className="hero-text">
+          <h1
+            id="gallery-title"
+            className="h1">{content?.hero?.title || homepageDefaults.hero.title}</h1>
+          <p className="lead">{content?.hero?.subtitle || homepageDefaults.hero.subtitle}</p>
+          <div className="actions">
             <Link
-              className="gh-button"
-              href="#kolekce">
-              Prohlédnout kolekce<ArrowDown
-                aria-hidden="true"
-                size={17} />
-            </Link>
+              className="button"
+              href="/artworks">Prohlédnout obrazy</Link>
             <Link
-              className="gh-link"
-              href="/contact">
-              Naplánovat návštěvu<ArrowUpRight
-                aria-hidden="true"
-                size={16} />
-            </Link>
+              className="link"
+              href="/contact">Kudy k&nbsp;nám</Link>
           </div>
         </div>
-        <figure className="gh-hero-figure">
-          <div className="gh-hero-image">
-            <Image
-              src="/gallery/gallery-11.jpg"
-              alt="Stěna Fryštátské galerie s obrazy v rámech"
-              fill
-              priority
-              sizes="(max-width: 760px) 94vw, 52vw" />
-          </div>
-          <figcaption><span>Uvnitř galerie</span><span>{galleryAddress.street} · Karviná</span></figcaption>
-        </figure>
-      </section>
-
-      <section
-        id="kolekce"
-        className="gh-wrap gh-collections"
-        aria-labelledby="collections-title">
-        <div className="gh-section-head">
-          <h2 id="collections-title">Naše kolekce</h2>
-          <Link
-            href="/all"
-            className="gh-link">Celá nabídka <ArrowRight
-              aria-hidden="true"
-              size={16} /></Link>
-        </div>
-        <div
-          className="gh-category-grid"
-          data-count={filledCategories.length}>
-          {filledCategories.map((type) => (
-            <Link
-              key={type}
-              href={categories[type].href}
-              className="gh-category">
-              <div className="gh-category-image">
-                <Image
-                  src={categoryPhotos[type].image}
-                  alt=""
-                  fill
-                  sizes={`(max-width: 760px) 46vw, ${Math.round(100 / filledCategories.length)}vw`}
-                  style={{ objectPosition: categoryPhotos[type].position }} />
-              </div>
-              <div className="gh-category-caption"><h3>{categories[type].title}</h3><ArrowUpRight
-                aria-hidden="true"
-                size={17} /></div>
-            </Link>
-          ))}
+        <div className="hero-photo">
+          <Image
+            src="/gallery/gallery-11.jpg"
+            alt="Stěna Fryštátské galerie s obrazy a keramikou"
+            fill
+            priority
+            sizes="(max-width: 899px) 120vw, 65vw" />
         </div>
       </section>
 
-      {featured.length > 0 && (
-        <section
-          className="gh-wrap gh-featured"
-          aria-labelledby="featured-title">
-          <div className="gh-section-head">
-            <h2 id="featured-title">Doporučená díla</h2>
-            <Link
-              href="/all"
-              className="gh-link">Všechna díla <ArrowRight
-                aria-hidden="true"
-                size={16} /></Link>
-          </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {featured.slice(0, 8).map((item) => (
-              <ProductCard
-                key={item._id}
-                item={item}
-                basePath={getCategoryUrl(item._type)}
-                variant="grid" />
-            ))}
-          </div>
-        </section>
+      {paintings.length > 0 && (
+        <EveningSection
+          title="Obrazy"
+          more={{ label: paintings.length > 4 ? `Všech ${countPaintings(paintings.length)}` : "Všechny obrazy", href: "/artworks" }}>
+          <Rail pieces={paintings.slice(0, 16).map(toPiece)} />
+        </EveningSection>
       )}
 
-      <section
-        className="gh-story"
-        aria-labelledby="story-title">
-        <div className="gh-wrap gh-story-grid">
-          <div className="gh-story-image">
-            <Image
-              src={hasSanityImage(aboutImage) ? urlFor(aboutImage).width(1200).height(1200).fit("crop").url() : "/gallery/gallery-3.jpg"}
-              alt={hasSanityImage(aboutImage) ? "Fryštátská galerie" : "Police s keramikou a obrazy ve Fryštátské galerii"}
-              fill
-              sizes="(max-width: 760px) 94vw, 44vw"
-            />
-          </div>
-          <div className="gh-story-copy">
-            <p className="gh-label"><span /> O galerii</p>
-            <h2 id="story-title">{content?.aboutSection?.title || homepageDefaults.aboutSection.title}</h2>
-            <div className="gh-prose">
-              {aboutText.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph.trim()}</p>)}
-            </div>
-            <div className="gh-actions">
+      {hasZodiac && <ZodiacShelf
+        signs={signs}
+        today={getToday()}
+        more={{ label: "Všechna keramika", href: "/ceramics" }} />}
+
+      {shelves.map(type => {
+        const pieces = ofType(type).slice(0, 6).map(toPiece)
+        return pieces.length > 0 && (
+          <section
+            key={type}
+            className="wrap page"
+            aria-labelledby={`${type}-title`}>
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 pb-8">
+              <h2
+                id={`${type}-title`}
+                className="h2">{categories[type].title}</h2>
               <Link
-                className="gh-link"
-                href="/about">
-                Více o nás<ArrowRight
-                  aria-hidden="true"
-                  size={16} />
-              </Link>
-              <Link
-                className="gh-link"
-                href="/photos">Fotky galerie <ArrowUpRight
-                  aria-hidden="true"
-                  size={16} /></Link>
+                className="link"
+                href={categories[type].href}>Celá nabídka</Link>
             </div>
-          </div>
-        </div>
-      </section>
+            <PieceGrid pieces={pieces} />
+          </section>
+        )
+      })}
+
+      {authors.length > 1 && <AuthorList authors={authors} />}
 
       <section
-        className="gh-visit"
+        className="brown visit"
         aria-labelledby="visit-title">
-        <div className="gh-wrap gh-visit-grid">
-          <div>
-            <p className="gh-label"><span /> Fryštátská 57 · Karviná</p>
-            <h2 id="visit-title">{content?.ctaSection?.title || homepageDefaults.ctaSection.title}</h2>
-            {content?.ctaSection?.description && <p className="gh-intro">{content.ctaSection.description}</p>}
-            <div className="gh-actions">
-              <Link
-                href="/contact"
-                className="gh-button">
-                Kontakt a cesta k nám<ArrowUpRight
-                  aria-hidden="true"
-                  size={16} />
-              </Link>
-              <Link
-                href="/artworks"
-                className="gh-link">
-                Procházet galerii<ArrowUpRight
-                  aria-hidden="true"
-                  size={16} />
-              </Link>
-            </div>
-          </div>
-          <div className="gh-hours">
-            <h3>Otevírací doba</h3>
-            <dl>
-              {openingHours.map(({ label, hours }) => (
-                <div key={label}><dt>{label}</dt><dd>{hours}</dd></div>
-              ))}
-            </dl>
-            <a href={phone.href}>{phone.display}</a>
+        <div className="visit-photo">
+          <Image
+            src="/gallery/gallery-15.jpg"
+            alt="Obrazy a keramika uvnitř galerie"
+            fill
+            sizes="(max-width: 899px) 100vw, 40vw" />
+        </div>
+        <div className="visit-text">
+          <h2
+            id="visit-title"
+            className="h2">{content?.ctaSection?.title || <>Fryštátská&nbsp;57,<br />Karviná</>}</h2>
+          {content?.ctaSection?.description && <p className="visit-note">{content.ctaSection.description}</p>}
+          <div className="visit-row">
+            <OpeningHours info={info} />
+            <a
+              className="button"
+              href={info.phone.href}>Zavolat {shortPhone(info.phone)}</a>
           </div>
         </div>
       </section>
-    </div>
+    </>
   )
 }
