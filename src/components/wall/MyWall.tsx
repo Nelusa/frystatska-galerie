@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react"
 
 import Image from "next/image"
 import Link from "next/link"
@@ -28,6 +28,7 @@ export interface WallPicture {
 
 const storageKey = "frystatska-galerie-wall"
 const keySteps: Record<string, [number, number]> = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] }
+const isCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value))
 
 /** How many pixels one centimetre has and where the pictures may hang, for the wall as it is on the screen. */
@@ -58,6 +59,8 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
   const [photo, setPhoto] = useState<{ url: string; ratio: number } | null>(null)
   const [photoWidth, setPhotoWidth] = useState(300)
   const [message, setMessage] = useState("")
+  // Pictures on their way down, only to be seen.
+  const [leaving, setLeaving] = useState<Placed[]>([])
   const [isMoving, setIsMoving] = useState(false)
 
   const isPhoto = place === "photo" && photo !== null
@@ -72,6 +75,20 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
+
+  // The wall grows or shrinks into the shape of the photo. Everything on it follows its size.
+  const shape = isPhoto ? photo.url : ""
+  const previous = useRef({ shape, width: 0, height: 0 })
+  useLayoutEffect(() => {
+    const element = wall.current
+    if (!element) return
+    const from = previous.current
+    if (from.shape !== shape && from.width) {
+      const to = { width: `${element.clientWidth}px`, height: `${element.clientHeight}px` }
+      element.animate([{ width: `${from.width}px`, height: `${from.height}px` }, to], { duration: isCalm() ? 0 : 500, easing: "cubic-bezier(.4, 0, .2, 1)" })
+    }
+    previous.current = { shape, width: box.width, height: box.height }
+  }, [shape, box])
 
   const isMeasured = box.width > 0
   const started = useRef(false)
@@ -130,11 +147,22 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
     return { id, x: clamp(x, Math.max(0, half.x)), y: clamp(y + shift, Math.max(0, half.y)) - shift }
   }, [sizes, box, view.scale, view.middle.y])
 
+  const getPosition = (item: Placed) => {
+    const { x, y } = keepInside(item)
+    const { w, h } = sizes[item.id]
+    return {
+      left: view.middle.x + (x - w / 2) * view.scale,
+      top: view.middle.y + (y - h / 2) * view.scale,
+      width: w * view.scale,
+      height: h * view.scale,
+    }
+  }
   const moveTo = (next: Placed) => {
     const inside = keepInside(next)
     setHung(current => (current ?? []).map(item => item.id === next.id ? inside : item))
   }
   const takeDown = (id: string) => {
+    setLeaving(onWall.filter(item => item.id === id))
     setHung(onWall.filter(item => item.id !== id))
     setMessage(`${byId(id).title} je ze stěny dole.`)
   }
@@ -201,7 +229,7 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
   const order = pictures.map(({ id }) => onWall.find(item => item.id === id)).filter(item => item !== undefined)
   // The photo keeps its shape: its whole width is the width the visitor sets.
   const wallStyle: CSSProperties = isPhoto
-    ? { backgroundImage: `url("${photo.url}")`, aspectRatio: photo.ratio, height: "auto", width: `min(100%, 78vh * ${photo.ratio})` }
+    ? { aspectRatio: photo.ratio, height: "auto", width: `min(100%, 78vh * ${photo.ratio})` }
     : { backgroundColor: wallColors[color].color }
 
   return (
@@ -264,30 +292,31 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
         tabIndex={-1}
         data-moving={isMoving || undefined}
         style={wallStyle}>
-        {!isPhoto && <>
+        {isPhoto && <div
+          key={photo.url}
+          className="wall-photo appear"
+          style={{ backgroundImage: `url("${photo.url}")` }} />}
+        <div
+          className="wall-room"
+          data-shown={!isPhoto}>
           <div className="floor" />
-          <Furniture
+          {furniture.map(({ key, width }) => <Furniture
+            key={key}
             className="wall-furniture"
-            kind={place === "photo" ? "pohovka" : place}
-            width={view.scale * (furniture.find(({ key }) => key === place) ?? furniture[0]).width || undefined} />
-        </>}
+            data-shown={key === (place === "photo" ? "pohovka" : place)}
+            kind={key}
+            width={width * view.scale || undefined} />)}
+        </div>
         {/* Always in the same order, so a picture that is being moved doesn't lose the finger or the focus. */}
         {isMeasured && order.map(item => {
           const { title, photo: src, size } = byId(item.id)
-          const { x, y } = keepInside(item)
           return (
             <button
               key={item.id}
               type="button"
               className="wall-piece"
               aria-label={`${title}, posuňte šipkami, klávesou Delete sundáte`}
-              style={{
-                left: view.middle.x + (x - size.w / 2) * view.scale,
-                top: view.middle.y + (y - size.h / 2) * view.scale,
-                width: size.w * view.scale,
-                height: size.h * view.scale,
-                zIndex: 1 + onWall.indexOf(item),
-              }}
+              style={{ ...getPosition(item), zIndex: 1 + onWall.indexOf(item) }}
               onPointerDown={event => onPointerDown(event, item)}
               onPointerMove={onPointerMove}
               onPointerUp={endDrag}
@@ -303,6 +332,20 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
             </button>
           )
         })}
+        {leaving.map(item => (
+          <span
+            key={item.id}
+            className="wall-piece wall-leaving"
+            style={getPosition(item)}
+            onAnimationEnd={() => setLeaving(current => current.filter(({ id }) => id !== item.id))}>
+            <Image
+              src={byId(item.id).photo}
+              alt=""
+              width={Math.round(sizes[item.id].w * 10)}
+              height={Math.round(sizes[item.id].h * 10)}
+              sizes="(max-width: 899px) 180px, 320px" />
+          </span>
+        ))}
       </div>
 
       <div
@@ -334,14 +377,20 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
         <div>
           <p
             role="status"
-            className={message ? "pb-3 font-semibold" : "sr-only"}>{message}</p>
+            className={message ? "pb-3 font-semibold" : "sr-only"}><span
+              key={message}
+              className="appear">{message}</span></p>
           <p className="wall-total">
             <span>{onWall.length ? countPaintings(onWall.length) : "Zatím prázdná"}</span>
-            {total > 0 && <b className="figure">{new Intl.NumberFormat("cs-CZ").format(total)}&nbsp;Kč</b>}
+            {total > 0 && <b
+              key={total}
+              className="figure appear">{new Intl.NumberFormat("cs-CZ").format(total)}&nbsp;Kč</b>}
             {unpriced > 0 && <span>{total > 0 && "a "}{unpriced}× cena na dotaz</span>}
           </p>
           {order.length > 0 && <ul className="wall-list">
-            {order.map(({ id }) => <li key={id}><Link href={byId(id).href}>{byId(id).title}</Link><span>{byId(id).price}</span></li>)}
+            {order.map(({ id }) => <li
+              key={id}
+              className="appear"><Link href={byId(id).href}>{byId(id).title}</Link><span>{byId(id).price}</span></li>)}
           </ul>}
         </div>
         <div>
@@ -352,6 +401,7 @@ export function MyWall({ pictures }: { pictures: WallPicture[] }) {
             type="button"
             className="link"
             onClick={() => {
+              setLeaving(onWall)
               setHung([])
               setMessage("Stěna je prázdná.")
             }}>Sundat všechno</button></p>}

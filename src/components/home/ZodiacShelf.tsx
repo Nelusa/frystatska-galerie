@@ -115,8 +115,12 @@ export function ZodiacShelf({ signs, today, more }: ZodiacShelfProps) {
       <div
         className="sign"
         aria-live="polite">
-        <p className="sign-name"><span className="figure">{name}</span><span className="soft">{getSignDates(name)}</span></p>
-        <p className="sign-links">
+        <p
+          key={`${name} name`}
+          className="sign-name appear"><span className="figure">{name}</span><span className="soft">{getSignDates(name)}</span></p>
+        <p
+          key={`${name} links`}
+          className="sign-links appear">
           {picked ? picked.pieces.map(({ id, label, href }) => <Link
             key={id}
             className="link"

@@ -6,10 +6,15 @@
 .wall-tools-top { display: flex; align-items: center; min-height: 60px; }
 .wall-range { display: block; width: 100%; font-weight: 600; font-size: 17px; }
 .wall-range input { display: block; width: 100%; height: 32px; accent-color: var(--brown); }
-.wall { position: relative; height: clamp(500px, 92vw, 720px); overflow: hidden; margin-inline: auto; background: center / cover; transition: background-color .45s; }
+.wall { position: relative; height: clamp(500px, 92vw, 720px); overflow: hidden; margin-inline: auto; max-width: 100%; transition: background-color .45s; }
+.wall-photo { position: absolute; inset: 0; background: center / cover; }
+.wall-room { position: absolute; inset: 0; opacity: 0; transition: opacity .45s; }
+.wall-room[data-shown=true] { opacity: 1; }
 .wall .floor { height: 12.4%; }
-.wall-furniture { position: absolute; left: 50%; bottom: 4.8%; transform: translateX(-50%); }
-.wall-piece { position: absolute; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.wall-furniture { position: absolute; left: 50%; bottom: 4.8%; transform: translateX(-50%) translateY(12px); opacity: 0; transition: opacity .4s, transform .4s ease-out; }
+.wall-furniture[data-shown=true] { transform: translateX(-50%); opacity: 1; }
+.wall-piece { --appear-from: translateY(-14px) scale(.94); animation: appear .45s ease-out backwards; position: absolute; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.wall-leaving { animation: leave .3s ease-in forwards; pointer-events: none; }
 .wall-piece:active { cursor: grabbing; }
 .wall-piece img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; box-shadow: 0 2px 3px rgba(20, 14, 10, .42), 0 13px 19px rgba(20, 14, 10, .3); }
 .wall[data-moving] .wall-piece { transition: left .45s, top .45s; }
@@ -17,7 +22,7 @@
 
 .wall-tray { display: flex; padding: 20px 12px 0; overflow: auto hidden; scrollbar-width: none; }
 .wall-tray::-webkit-scrollbar { display: none; }
-.wall-tray button { flex: 0 0 74px; display: flex; align-items: flex-end; justify-content: center; height: 90px; padding-bottom: 14px; border-bottom: 4px solid transparent; }
+.wall-tray button { flex: 0 0 74px; display: flex; align-items: flex-end; justify-content: center; height: 90px; padding-bottom: 14px; border-bottom: 4px solid transparent; transition: border-color .3s; }
 .wall-tray button[aria-pressed=true] { border-color: var(--brown); }
 .wall-tray button:focus-visible { outline-offset: -3px; }
 .wall-tray img { width: calc(var(--w) * .76px); height: calc(var(--h) * .76px); object-fit: cover; box-shadow: 0 2px 5px rgba(42, 28, 20, .35); }

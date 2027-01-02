@@ -30,6 +30,13 @@ export function PhotoWall({ photos }: { photos: Photo[] }) {
     }
   }, [isOpen]) // Keep focus in the open dialog when switching photos.
 
+  // The dialog fades out first, only then it may leave the page.
+  const close = () => {
+    const element = dialog.current
+    if (!element || element.dataset.closing !== undefined) return
+    element.dataset.closing = ""
+    window.setTimeout(() => element.close(), 220)
+  }
   const move = (direction: number) => setIndex(current =>
     current === null ? null : (current + direction + photos.length) % photos.length)
 
@@ -59,6 +66,10 @@ export function PhotoWall({ photos }: { photos: Photo[] }) {
           className="viewer"
           // Esc and the button both end here, after the browser has returned focus to the photo.
           onClose={() => setIndex(null)}
+          onCancel={event => {
+            event.preventDefault()
+            close()
+          }}
           onTouchStart={event => {
             touchStart.current = event.touches.length === 1
               ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
@@ -78,17 +89,25 @@ export function PhotoWall({ photos }: { photos: Photo[] }) {
               move(event.key === "ArrowLeft" ? -1 : 1)
             }
           }}>
-          <div className="viewer-photo"><Image
-            src={shown.src}
-            alt={shown.alt}
-            fill
-            sizes="100vw"
-            priority /></div>
+          <div className="viewer-photo">
+            {/* The neighbours are ready in advance, so the photos blend into each other. */}
+            {[-1, 0, 1].map(step => {
+              const photo = photos[(index! + step + photos.length) % photos.length]
+              return <Image
+                key={photo.src}
+                src={photo.src}
+                alt={step === 0 ? photo.alt : ""}
+                data-shown={step === 0}
+                fill
+                sizes="100vw"
+                priority />
+            })}
+          </div>
           <div className="viewer-bar">
             <button
               type="button"
               autoFocus
-              onClick={() => dialog.current?.close()}>Zavřít</button>
+              onClick={close}>Zavřít</button>
             <span aria-hidden="true">{index! + 1} / {photos.length}</span>
             <span className="flex">
               <button

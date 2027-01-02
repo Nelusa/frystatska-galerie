@@ -1,8 +1,14 @@
 import { PieceRoute } from "@/components/pieces/PieceRoute"
 import { getProductMetadata } from "@/lib/metadata"
+import { getProductsByType } from "@/lib/sanity"
 
 interface Props {
   params: Promise<{ slug: string }>
+}
+
+/** Pages made in advance open at once. Pieces added later get theirs with the first visit. */
+export async function generateStaticParams() {
+  return (await getProductsByType("gifts")).map(({ slug }) => ({ slug: slug.current }))
 }
 
 export async function generateMetadata({ params }: Props) {

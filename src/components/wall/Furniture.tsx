@@ -113,12 +113,14 @@ interface FurnitureProps {
   className?: string
   /** In pixels. */
   width?: number
+  "data-shown"?: boolean
 }
 
-export function Furniture({ kind, className, width }: FurnitureProps) {
+export function Furniture({ kind, className, width, ...rest }: FurnitureProps) {
   const size = furniture.find(({ key }) => key === kind)!.width
   return (
     <svg
+      {...rest}
       aria-hidden="true"
       className={className}
       viewBox={`0 0 ${size} ${furnitureHeight}`}

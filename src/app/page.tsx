@@ -99,7 +99,8 @@ export default async function Home() {
       {paintings.length > 0 && (
         <EveningSection
           title="Obrazy"
-          more={{ label: paintings.length > 4 ? `Všech ${countPaintings(paintings.length)}` : "Všechny obrazy", href: "/artworks" }}>
+          more={{ label: paintings.length > 4 ? `Všech ${countPaintings(paintings.length)}` : "Všechny obrazy", href: "/artworks" }}
+          also={{ label: "Vyzkoušet obrazy na vlastní stěně", href: "/wall" }}>
           <Rail pieces={paintings.slice(0, 16).map(toPiece)} />
         </EveningSection>
       )}

@@ -55,7 +55,9 @@ export function PieceStage({ piece, largePhoto, sizeText }: PieceStageProps) {
     <div className="detail-stage">
       <div className="stage">
         {isPainting && <div className="rail-line" />}
-        <div hidden={mode !== "whole"}>
+        <div
+          data-mode="whole"
+          hidden={mode !== "whole"}>
           {isPainting ? <SwingArea>
             <div className="stage-whole">
               <HungPicture
@@ -81,6 +83,7 @@ export function PieceStage({ piece, largePhoto, sizeText }: PieceStageProps) {
         {photo && largePhoto && (
           <div
             ref={close}
+            data-mode="close"
             hidden={mode !== "close"}>
             {wasClose && <DragScroll className="stage-close h-full">
               <Image
@@ -95,6 +98,7 @@ export function PieceStage({ piece, largePhoto, sizeText }: PieceStageProps) {
         )}
         {photo && isPainting && size && (
           <div
+            data-mode="home"
             hidden={mode !== "home"}
             className="stage-home"
             style={{ ...sizeVars(size), backgroundColor: wallColors[color].color }}>

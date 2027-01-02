@@ -72,6 +72,7 @@ a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-under
   display: inline-block; padding-block: 9px;
   font-weight: 600; font-size: 17px; line-height: 1.5; text-align: left;
   text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 7px;
+  transition: text-decoration-color .25s;
 }
 .link:hover { text-decoration-thickness: 2px; text-decoration-color: currentColor; text-underline-offset: 7px; }
 
@@ -140,22 +141,23 @@ a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-under
 .switch[aria-pressed=true] i::after { left: 26px; }
 
 .choice { display: flex; border: 2px solid var(--brown); }
-.choice button { flex: 1; min-height: 50px; padding: 0 4px; color: var(--dark-brown); font-weight: 600; font-size: clamp(14px, 3.9vw, 16px); white-space: nowrap; }
+.choice button { transition: background-color .3s, color .3s; flex: 1; min-height: 50px; padding: 0 4px; color: var(--dark-brown); font-weight: 600; font-size: clamp(14px, 3.9vw, 16px); white-space: nowrap; }
 .choice button + button { border-left: 2px solid var(--brown); }
 .choice button[aria-pressed=true] { background: var(--brown); color: #fffdf6; }
 .choice button:focus-visible { outline-offset: -6px; }
 
 .colors { display: flex; gap: 4px; }
 .colors button { display: grid; place-items: center; width: 48px; height: 48px; }
-.colors i { width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 0 0 2px #fffdf9, 0 0 0 3px #80604a; }
+.colors i { transition: box-shadow .25s; width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 0 0 2px #fffdf9, 0 0 0 3px #80604a; }
 .colors button[aria-pressed=true] i { box-shadow: 0 0 0 2px var(--ink), 0 0 0 5px #fffdf9; }
 
 .heart { display: inline-grid; place-items: center; flex: none; width: 48px; height: 48px; color: var(--brown); }
-.heart svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-.heart[aria-pressed=true] svg { fill: currentColor; }
+.heart svg, .heart-text svg { fill: currentColor; fill-opacity: 0; transition: fill-opacity .25s, transform .25s cubic-bezier(.3, 1.8, .5, 1); }
+.heart:active svg, .heart-text:active svg { transform: scale(.8); }
+.heart[aria-pressed=true] svg, .heart-text[aria-pressed=true] svg { fill-opacity: 1; }
+.heart svg { width: 25px; height: 25px; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .heart-text { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 600; font-size: 17px; }
-.heart-text svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-.heart-text[aria-pressed=true] svg { fill: currentColor; }
+.heart-text svg { width: 23px; height: 23px; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .nav-saved svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
 
 /* Home */
@@ -191,6 +193,7 @@ a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-under
 .tiles button[aria-pressed=true] { width: var(--picked); }
 .tiles img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; box-shadow: 0 1px 2px rgba(42, 28, 20, .45), 0 6px 9px rgba(42, 28, 20, .22); }
 .tiles span { position: absolute; left: 50%; top: calc(100% + 20px); transform: translateX(-50%); color: var(--soft-ink); font-size: 16px; white-space: nowrap; }
+.tiles span { transition: opacity .3s; }
 .tiles button[aria-pressed=true] span { opacity: 0; }
 .tiles::after { content: ""; position: absolute; left: 0; right: 0; bottom: 57px; height: 6px; background: var(--brown); border-bottom: 3px solid #452a1d; box-sizing: content-box; box-shadow: 0 5px 6px -2px rgba(42, 28, 20, .22); }
 .sign { padding: 0 var(--edge) 48px; text-align: center; }
@@ -261,11 +264,13 @@ a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-under
 
 .photo-wall { columns: 2; column-gap: 8px; margin-inline: calc(8px - var(--edge)); }
 .photo-wall button { display: block; width: 100%; margin-bottom: 8px; break-inside: avoid; cursor: zoom-in; }
-.photo-wall img { width: 100%; height: auto; }
+.photo-wall img { width: 100%; height: auto; transition: opacity .25s; }
+.photo-wall button:hover img { opacity: .86; }
 .viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; background: #1b110b; color: #f8eddd; }
 .viewer::backdrop { background: none; }
 .viewer-photo { position: absolute; inset: 0 0 72px; }
-.viewer-photo img { object-fit: contain; }
+.viewer-photo img { object-fit: contain; opacity: 0; transition: opacity .35s; }
+.viewer-photo img[data-shown=true] { opacity: 1; }
 .viewer-bar { position: absolute; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; height: 72px; padding-inline: 12px; font-weight: 600; }
 .viewer-bar button { min-width: 48px; min-height: 48px; padding-inline: 10px; }
 @media (min-width: 900px) {
@@ -273,6 +278,36 @@ a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-under
   .photo-wall button { margin-bottom: 20px; }
 }
 
+/*
+ * Transitions. Pages blend into each other, a picture from a list flies to its place (PageContent.tsx).
+ */
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .4s; animation-timing-function: ease; }
+::view-transition-group(piece) { z-index: 1; animation-duration: .6s; animation-timing-function: cubic-bezier(.35, 0, .15, 1); }
+::view-transition-old(piece), ::view-transition-new(piece) { width: 100%; height: 100%; animation-duration: .6s; }
+
+@keyframes appear { from { opacity: 0; transform: var(--appear-from, none); } }
+@keyframes leave { to { opacity: 0; transform: var(--appear-from, none); } }
+.appear { --appear-from: translateY(10px); display: inline-block; animation: appear .45s ease-out backwards; }
+p.appear { display: flex; }
+li.appear { display: flex; }
+div.appear { --appear-from: none; display: block; }
+
+.menu, .viewer { opacity: 0; transition: opacity .28s ease, overlay .28s allow-discrete, display .28s allow-discrete; }
+.menu[open], .viewer[open] { opacity: 1; }
+.viewer[data-closing] { opacity: 0; }
+@starting-style { .menu[open], .viewer[open] { opacity: 0; } }
+.menu-links a { transition: transform .45s cubic-bezier(.2, .7, .3, 1), opacity .45s; }
+.menu-links a:nth-child(n + 2) { transition-delay: .04s; }
+.menu-links a:nth-child(n + 4) { transition-delay: .08s; }
+.menu-links a:nth-child(n + 6) { transition-delay: .12s; }
+@starting-style { .menu[open] .menu-links a { opacity: 0; transform: translateY(16px); } }
+
+/* People who switched off motion keep the fades, only nothing moves or grows. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    --appear-from: none !important;
+    transition-property: opacity, color, background-color, visibility, overlay, display !important;
+    scroll-behavior: auto !important;
+  }
 }

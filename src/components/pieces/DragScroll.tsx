@@ -19,12 +19,14 @@ export function DragScroll({ className, children }: { className: string; childre
       if (event.pointerType !== "mouse" || event.button !== 0) return
       start = { x: event.clientX, left: element.scrollLeft }
       dragged = false
+      delete element.dataset.dragged
     }
     const onMove = (event: PointerEvent) => {
       if (!start) return
       const moved = event.clientX - start.x
       if (Math.abs(moved) > 5) {
         dragged = true
+        element.dataset.dragged = ""
         element.dataset.dragging = ""
       }
       if (dragged) element.scrollLeft = start.left - moved
@@ -37,6 +39,7 @@ export function DragScroll({ className, children }: { className: string; childre
     const onClick = (event: MouseEvent) => {
       if (!dragged) return
       dragged = false
+      delete element.dataset.dragged
       event.preventDefault()
       event.stopPropagation()
     }

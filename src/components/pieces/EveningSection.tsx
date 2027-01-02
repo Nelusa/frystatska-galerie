@@ -7,11 +7,13 @@ import Link from "next/link"
 interface EveningSectionProps {
   title: string
   more: { label: string; href: string }
+  /** Another link under the pictures. */
+  also: { label: string; href: string }
   children: ReactNode
 }
 
 /** The lights go down only in this section. The texts around it have a light background and stay as they are. */
-export function EveningSection({ title, more, children }: EveningSectionProps) {
+export function EveningSection({ title, more, also, children }: EveningSectionProps) {
   const [isEvening, setIsEvening] = useState(false)
 
   return (
@@ -35,9 +37,14 @@ export function EveningSection({ title, more, children }: EveningSectionProps) {
         </div>
       </div>
       {children}
-      <div className="wrap evening-more"><Link
-        className="link"
-        href={more.href}>{more.label}</Link></div>
+      <div className="wrap evening-more">
+        <Link
+          className="link"
+          href={more.href}>{more.label}</Link>
+        <Link
+          className="link"
+          href={also.href}>{also.label}</Link>
+      </div>
     </section>
   )
 }

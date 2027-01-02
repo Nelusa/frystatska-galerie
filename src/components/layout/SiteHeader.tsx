@@ -43,11 +43,10 @@ export function SiteHeader({ filledCategories = productTypes }: SiteHeaderProps)
   const menu = useRef<HTMLDialogElement>(null)
   const { favorites, isLoaded } = useFavorites()
   const count = isLoaded ? favorites.length : 0
-  const links = [...filledCategories.map(type => categories[type]), ...pages]
-  const menuLinks = [
-    ...links,
+  const links = [
+    ...filledCategories.map(type => categories[type]),
     ...(filledCategories.includes("artwork") ? [{ title: "Moje stěna", href: "/wall" }] : []),
-    { title: count ? `Oblíbené (${count})` : "Oblíbené", href: "/favorites" },
+    ...pages,
   ]
   const close = () => menu.current?.close()
   const current = (href: string) => pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "location" : undefined
@@ -115,7 +114,7 @@ export function SiteHeader({ filledCategories = productTypes }: SiteHeaderProps)
         <nav
           aria-label="Stránky"
           className="menu-links">
-          {menuLinks.map(({ title, href }) => (
+          {[...links, { title: count ? `Oblíbené (${count})` : "Oblíbené", href: "/favorites" }].map(({ title, href }) => (
             <Link
               key={href}
               href={href}

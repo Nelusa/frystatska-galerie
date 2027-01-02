@@ -50,7 +50,8 @@ export function AuthorList({ authors }: { authors: AuthorPicture[] }) {
           <p
             className="mt-4 min-[900px]:mt-10"
             aria-live="polite"><Link
-              className="link"
+              key={href}
+              className="link appear"
               href={href}>{title}, {price}</Link></p>
         </div>
       </div>
