@@ -162,7 +162,7 @@ html .sui-text-body1 {
 
 .gallery-status p {
   margin: 0;
-  font: 400 .94rem/1.5 var(--gallery-sans);
+  font: 400 .94rem/1.4 var(--gallery-sans);
 }
 .gallery-status .gallery-status-title {
   font-weight: 600;
@@ -440,7 +440,7 @@ html .sui-text-body1 {
   color: inherit !important;
 }
 [data-ui="Toast"] [data-ui="Text"] {
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
 /* The hint about the date covers the next row of the list. */
@@ -681,7 +681,7 @@ html .sui-text-body1 {
     align-self: center;
     padding: 2rem;
     color: var(--gallery-quiet);
-    font: 400 1.06rem/1.5 var(--gallery-sans);
+    font: 400 1.06rem/1.4 var(--gallery-sans);
     text-align: center;
   }
 }

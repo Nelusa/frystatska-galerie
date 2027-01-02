@@ -21,7 +21,7 @@
 body {
   background: var(--paper);
   color: var(--ink);
-  font: 400 18px/1.6 var(--font-inter), sans-serif;
+  font: 400 18px/1.4 var(--font-inter), sans-serif;
   font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
 }
@@ -48,7 +48,7 @@ a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-under
 .soft { color: var(--soft-ink); }
 .lead { max-width: 560px; margin-top: 20px; color: var(--soft-ink); text-wrap: pretty; }
 .prose { max-width: 620px; }
-.prose p + p { margin-top: 1em; }
+.prose p + p { margin-top: .75em; }
 
 @media (min-width: 900px) {
   .h1 { font-size: clamp(76px, 7.2vw, 104px); }
@@ -70,7 +70,7 @@ a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-under
 
 .link {
   display: inline-block; padding-block: 9px;
-  font-weight: 600; font-size: 17px; line-height: 1.5; text-align: left;
+  font-weight: 600; font-size: 17px; line-height: 1.4; text-align: left;
   text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 7px;
   transition: text-decoration-color .25s;
 }
@@ -87,7 +87,7 @@ a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-under
 
 /* Header */
 
-.notice { padding: 12px var(--edge); background: var(--sand); font-weight: 500; font-size: 17px; line-height: 1.45; white-space: pre-line; }
+.notice { padding: 12px var(--edge); background: var(--sand); font-weight: 500; font-size: 17px; line-height: 1.4; white-space: pre-line; }
 .site-header { display: flex; align-items: center; justify-content: space-between; height: 72px; }
 .site-logo { display: block; flex: none; }
 .site-logo img { width: 126px; height: 48px; }
@@ -168,7 +168,7 @@ a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-under
 
 .hero { display: grid; gap: 34px; padding-top: 22px; }
 .hero .h1 { font-size: clamp(54px, 19.2vw, 110px); }
-.hero .lead { margin-top: 22px; line-height: 1.55; }
+.hero .lead { margin-top: 22px; }
 .hero .actions { margin-top: 24px; }
 .hero-photo { position: relative; height: clamp(330px, 84vw, 620px); margin-inline: calc(-1 * var(--edge)); }
 .hero-photo img { object-fit: cover; object-position: 60% 50%; }
@@ -222,7 +222,7 @@ a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-under
 .authors-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s; }
 .authors-photo img[data-shown=true] { opacity: 1; }
 .authors-text { padding: 26px var(--edge) 40px; }
-.wordlist { line-height: 1.16; letter-spacing: -.035em; font-size: clamp(38px, 12.8vw, 60px); }
+.wordlist { line-height: 1.1; letter-spacing: -.035em; font-size: clamp(38px, 12.8vw, 60px); }
 .wordlist button, .wordlist a { display: block; color: #85695a; text-align: left; transition: color .25s; }
 .wordlist button:hover, .wordlist a:hover, .wordlist button[aria-pressed=true] { color: var(--ink); }
 .wordlist a:hover { text-decoration: none; }
