@@ -19,11 +19,16 @@ Nejdřív sloučit změnu do `main`, aby web nová pole uměl číst. Potom:
 
 ```bash
 npm ci
+npx sanity login
 npm run deploy
 ```
 
-Poprvé se zeptá na přihlášení do Sanity. Správa pak běží na https://frystatska-galerie.sanity.studio
-a web na ni vede z adresy `/sprava`. Sama se neaktualizuje, nová verze přijde jen dalším nasazením.
+Přihlášení stačí jednou na každém počítači. `npx sanity projects list` ukáže, jestli je to správný účet,
+musí v něm být projekt `lbgdxh20`. Správa pak běží na https://frystatska-galerie.sanity.studio a web na ni
+vede z adresy `/sprava`. Sama se neaktualizuje, nová verze přijde jen dalším nasazením.
+
+V nastavení organizace na https://www.sanity.io/manage musí být vypnuté „Use the Dashboard“. Když je zapnuté,
+Sanity místo správy otevře svoje anglické prostředí i s vlastním přihlášením.
 
 Další člověk se zve na https://www.sanity.io/manage v projektu, záložka Members. Ve verzi zdarma jsou
 jen role Administrator a Viewer a ukládat může jen Administrator.
