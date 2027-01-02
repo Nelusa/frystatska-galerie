@@ -7,9 +7,11 @@ import "./gallery-home.css";
 import { PageContent } from "@/components/layout/PageContent";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { getShortOpeningHours } from "@/config/businessInfo";
+import { SiteNotice } from "@/components/layout/SiteNotice";
+import { GalleryInfoProvider } from "@/components/shared";
 import { siteName, siteUrl } from "@/config/site";
-import { getFilledCategories } from "@/lib/sanity";
+import { getOpenHours, isNoticeOver } from "@/lib/galleryInfo";
+import { getFilledCategories, getGalleryInfo } from "@/lib/sanity";
 
 import type { Metadata } from "next";
 
@@ -27,20 +29,23 @@ const inter = Inter({
 // Published CMS changes appear without rebuilding the website.
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: { default: `${siteName} v Karviné`, template: `%s | ${siteName}` },
-  description: `Obrazy, keramika a sklo místních umělců. Galerie na Fryštátské ulici v Karviné-Fryštátě, otevřeno ${getShortOpeningHours()}.`,
-  openGraph: { type: "website", siteName, locale: "cs_CZ" },
-  twitter: { card: "summary_large_image" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const openHours = getOpenHours(await getGalleryInfo());
+  return {
+    metadataBase: new URL(siteUrl),
+    title: { default: `${siteName} v Karviné`, template: `%s | ${siteName}` },
+    description: `Obrazy, keramika a sklo místních umělců. Galerie na Fryštátské ulici v Karviné-Fryštátě${openHours && `, otevřeno ${openHours}`}.`,
+    openGraph: { type: "website", siteName, locale: "cs_CZ" },
+    twitter: { card: "summary_large_image" },
+  };
+}
 
 interface RootLayoutProps {
   children: ReactNode;
 }
 
 export default async function RootLayout({ children }: RootLayoutProps) {
-  const filledCategories = await getFilledCategories();
+  const [filledCategories, info] = await Promise.all([getFilledCategories(), getGalleryInfo()]);
 
   return (
     <html lang="cs">
@@ -48,9 +53,14 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         className={`${playfair.variable} ${inter.variable} font-sans antialiased`}
       >
         <div className="relative flex min-h-screen flex-col">
+          {info.notice && !isNoticeOver(info.notice) && <SiteNotice {...info.notice} />}
           <SiteHeader filledCategories={filledCategories} />
-          <PageContent>{children}</PageContent>
-          <SiteFooter filledCategories={filledCategories} />
+          <PageContent>
+            <GalleryInfoProvider info={info}>{children}</GalleryInfoProvider>
+          </PageContent>
+          <SiteFooter
+            filledCategories={filledCategories}
+            info={info} />
         </div>
       </body>
     </html>

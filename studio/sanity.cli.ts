@@ -3,11 +3,10 @@ import { defineCliConfig } from "sanity/cli"
 export default defineCliConfig({
   api: {
     projectId: "lbgdxh20",
-    dataset: "production"
+    dataset: "production",
   },
-  /**
-   * Enable auto-updates for studios.
-   * Learn more at https://www.sanity.io/docs/cli#auto-updates
-   */
-  autoUpdates: true,
+  // The address is https://frystatska-galerie.sanity.studio, the website sends /sprava there.
+  studioHost: "frystatska-galerie",
+  // The Studio stays exactly as it was tried out. A new version comes only with `npm run deploy`.
+  deployment: { autoUpdates: false },
 })

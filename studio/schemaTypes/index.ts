@@ -1,15 +1,5 @@
-import { artwork } from "./artwork"
-import { ceramics } from "./ceramics"
-import { gifts } from "./gifts"
-import { glass } from "./glass"
+import { galleryInfo } from "./galleryInfo"
 import { homepageContent } from "./homepageContent"
-import { seasonalBanner } from "./seasonalBanner"
+import { products } from "./product"
 
-export const schemaTypes = [
-  artwork,
-  ceramics,
-  glass,
-  gifts,
-  homepageContent,
-  seasonalBanner,
-]
+export const schemaTypes = [...products, galleryInfo, homepageContent]

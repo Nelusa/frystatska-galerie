@@ -1,5 +1,10 @@
 # Správa galerie pro maminku
 
+> **Stav 2027-01-01:** Zjednodušení z tohoto návrhu je hotové ve složce [`studio`](../studio/README.md)
+> a návod k němu je v [`SPRAVA_NAVOD.md`](SPRAVA_NAVOD.md). Platí už i to, že web čte ze správy
+> otevírací dobu, kontakt, oznámení a texty úvodní stránky. V kódu zůstávají stránky „O nás“
+> a „Fotky“, náhled před uložením zatím není. Zbytek dokumentu je původní návrh z roku 2026.
+
 Tento dokument odděluje hotové funkční opravy od návrhu další práce.
 Změny živých dat, přístupů do Sanity ani nasazení Studia tento PR neprovádí.
 

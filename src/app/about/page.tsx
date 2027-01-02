@@ -6,7 +6,9 @@ import { IconCircleSize } from "@/components/shared/IconCircle";
 import { StatisticProps } from "@/components/shared/Statistic";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
-import { businessInfo, getShortOpeningHours } from "@/config/businessInfo";
+import { galleryAddress } from "@/config/businessInfo";
+import { getOpenHours } from "@/lib/galleryInfo";
+import { getGalleryInfo } from "@/lib/sanity";
 
 import type { Metadata } from "next"
 
@@ -70,7 +72,9 @@ const offerings = [
   }
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const openHours = getOpenHours(await getGalleryInfo());
+
   return (
       <div className="min-h-screen bg-gradient-to-br from-background to-secondary/20">
         <section className="relative py-10 md:py-20">
@@ -245,14 +249,14 @@ export default function AboutPage() {
                     title="Adresa">
                     <Text
                       variant="body1"
-                      color="neutral">{businessInfo.address.full}</Text>
+                      color="neutral">{galleryAddress.full}</Text>
                   </ItemWithIcon>
                   <ItemWithIcon
                     icon={Clock}
                     title="Otevírací doba">
                     <Text
                       variant="body1"
-                      color="neutral">{getShortOpeningHours()}</Text>
+                      color="neutral">{openHours || "Teď máme zavřeno"}</Text>
                   </ItemWithIcon>
                 </div>
                 <Text

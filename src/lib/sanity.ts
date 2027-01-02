@@ -5,6 +5,8 @@ import imageUrlBuilder from "@sanity/image-url"
 
 import { productTypes, type ProductType } from "@/config/categories"
 
+import { parseGalleryInfo, type GalleryInfo } from "./galleryInfo"
+
 import type { SanityImageSource } from "@sanity/image-url/lib/types/types"
 
 // ========== SANITY KLIENT ==========
@@ -60,31 +62,7 @@ const productFields = `
   ${categorySelect}
 `
 
-const seasonalBannerFields = `
-  _id,
-  title,
-  type,
-  content {
-    message,
-    subMessage,
-    icon,
-    actionButton { text, link }
-  },
-  styling {
-    backgroundColor,
-    priority
-  },
-  schedule {
-    activeFrom,
-    activeTo,
-    timezone
-  },
-  targeting {
-    showOnPages,
-    maxDisplayCount
-  },
-  published
-`
+const soldLast = "select(inStock == false => 1, 0) asc"
 
 // ========== TYPY ==========
 
@@ -99,20 +77,13 @@ export interface SanityImage {
   crop?: { top: number; bottom: number; left: number; right: number }
 }
 
-export interface SanityBlock {
-  _type: "block"
-  children: Array<{ _type: "span"; text: string; marks?: string[] }>
-  markDefs?: unknown[]
-  style?: string
-}
-
 export interface BaseArtwork {
   _id: string
   _type: string
   _updatedAt?: string
   title: string
   slug: { current: string }
-  description: string
+  description?: string
   image: SanityImage
   gallery?: SanityImage[]
   price?: number | null
@@ -149,68 +120,11 @@ export interface Gifts extends BaseArtwork {
 
 export type AllProducts = Artwork | Ceramics | Glass | Gifts
 
+/** Everything is optional, an empty field keeps the text from studio/websiteDefaults. */
 export interface HomepageContent {
-  _id: string
-  hero: {
-    title: string
-    subtitle: string
-    backgroundImage?: SanityImage
-    primaryButton: { text: string; link: string }
-    secondaryButton: { text: string; link: string }
-  }
-  aboutSection: {
-    title: string
-    content: SanityBlock[]
-    image?: SanityImage
-    button: { text: string; link: string }
-  }
-  ctaSection: {
-    title: string
-    description: string
-    buttons: Array<{ text: string; link: string; style: "primary" | "secondary" }>
-  }
-  featuredCategories?: Array<{
-    title: string
-    description: string
-    link: string
-    image?: SanityImage
-    icon: "palette" | "cookie" | "wine" | "gift"
-  }>
-  seo?: {
-    metaTitle?: string
-    metaDescription?: string
-    ogImage?: SanityImage
-  }
-  published: boolean
-}
-
-export interface SeasonalBanner {
-  _id: string
-  title: string
-  type:
-      | "christmas" | "newyear" | "valentine"
-      | "spring" | "summer" | "autumn" | "winter"
-      | "sale" | "general"
-  content: {
-    message: string
-    subMessage?: string
-    icon?: SanityImage
-    actionButton?: { text: string; link: string }
-  }
-  styling: {
-    backgroundColor: "red" | "green" | "blue" | "yellow" | "orange" | "purple" | "dark" | "light"
-    priority: number
-  }
-  schedule: {
-    activeFrom: string
-    activeTo: string
-    timezone: string
-  }
-  targeting: {
-    showOnPages: string[]
-    maxDisplayCount: number
-  }
-  published: boolean
+  hero?: { title?: string; subtitle?: string }
+  aboutSection?: { title?: string; text?: string; image?: SanityImage }
+  ctaSection?: { title?: string; description?: string }
 }
 
 // ========== GROQ DOTAZY ==========
@@ -218,13 +132,13 @@ export interface SeasonalBanner {
 export const queries = {
   allProducts: `
     *[_type in ["artwork", "ceramics", "glass", "gifts"] && published == true && defined(slug.current) && slug.current != ""]
-    | order(_createdAt desc) {
+    | order(${soldLast}, _createdAt desc) {
       ${productFields}
     }
   `,
   productsByType: `
     *[_type == $type && published == true && defined(slug.current) && slug.current != ""]
-    | order(_createdAt desc) {
+    | order(${soldLast}, _createdAt desc) {
       ${productFields}
     }
   `,
@@ -233,7 +147,7 @@ export const queries = {
   `,
   featuredProducts: `
     *[_type in ["artwork", "ceramics", "glass", "gifts"] && featured == true && published == true && defined(slug.current) && slug.current != ""]
-    | order(_createdAt desc) {
+    | order(${soldLast}, _createdAt desc) {
       ${productFields}
     }
   `,
@@ -243,58 +157,13 @@ export const queries = {
     }
   `,
   homepageContent: `
-    *[_type == "homepageContent" && published == true][0] {
-      _id,
-      hero {
-        title,
-        subtitle,
-        backgroundImage,
-        primaryButton { text, link },
-        secondaryButton { text, link }
-      },
-      aboutSection {
-        title,
-        content,
-        image,
-        button { text, link }
-      },
-      ctaSection {
-        title,
-        description,
-        buttons[] { text, link, style }
-      },
-      featuredCategories[] {
-        title,
-        description,
-        link,
-        image,
-        icon
-      },
-      seo {
-        metaTitle,
-        metaDescription,
-        ogImage
-      },
-      published
-    }
+    *[_id == "homepageContent"][0] { hero, aboutSection, ctaSection }
   `,
-  activeSeasonalBanners: `
-    *[_type == "seasonalBanner" && published == true && now() >= schedule.activeFrom && now() <= schedule.activeTo]
-    | order(styling.priority desc) {
-      ${seasonalBannerFields}
-    }
+  galleryInfo: `
+    *[_id == "galleryInfo"][0]
   `,
-  activeSeasonalBannerForPage: `
-    *[
-      _type == "seasonalBanner" &&
-      published == true &&
-      now() >= schedule.activeFrom &&
-      now() <= schedule.activeTo &&
-      ("all" in targeting.showOnPages || $page in targeting.showOnPages)
-    ]
-    | order(styling.priority desc)[0] {
-      ${seasonalBannerFields}
-    }
+  lastChange: `
+    *[_type in ["artwork", "ceramics", "glass", "gifts", "galleryInfo", "homepageContent"]] | order(_updatedAt desc)[0]._updatedAt
   `,
   searchProducts: `
     *[
@@ -357,12 +226,9 @@ export async function getArtworkBySlug(slug: string): Promise<AllProducts | null
 export async function getHomepageContent(): Promise<HomepageContent | null> {
   return client.fetch(queries.homepageContent)
 }
-export async function getActiveSeasonalBanner(): Promise<SeasonalBanner[]> {
-  return client.fetch(queries.activeSeasonalBanners)
-}
-export async function getActiveSeasonalBannerForPage(page: string): Promise<SeasonalBanner | null> {
-  return client.fetch(queries.activeSeasonalBannerForPage, { page })
-}
+/** Hours, phone and notice. An unreachable CMS must not take the whole website down. */
+export const getGalleryInfo = cache(async (): Promise<GalleryInfo> =>
+  parseGalleryInfo(await client.fetch<unknown>(queries.galleryInfo).catch(() => null)))
 export async function searchProducts(searchTerm: string): Promise<AllProducts[]> {
   return client.fetch(queries.searchProducts, { term: `${searchTerm}*` })
 }

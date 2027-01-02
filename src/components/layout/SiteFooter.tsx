@@ -1,8 +1,9 @@
 import Link from "next/link"
 
-import { businessInfo, getShortOpeningHours } from "@/config/businessInfo"
+import { galleryAddress } from "@/config/businessInfo"
 import { categories, type ProductType } from "@/config/categories"
 import { siteName } from "@/config/site"
+import { getOpenHours, type GalleryInfo } from "@/lib/galleryInfo"
 
 const pages = [
   { title: "O nás", href: "/about" },
@@ -10,7 +11,13 @@ const pages = [
   { title: "Kontakt", href: "/contact" },
 ]
 
-export function SiteFooter({ filledCategories }: { filledCategories: readonly ProductType[] }) {
+interface SiteFooterProps {
+  filledCategories: readonly ProductType[]
+  info: GalleryInfo
+}
+
+export function SiteFooter({ filledCategories, info }: SiteFooterProps) {
+  const openHours = getOpenHours(info)
   const links = [...filledCategories.map(type => categories[type]), ...pages]
 
   return (
@@ -18,12 +25,12 @@ export function SiteFooter({ filledCategories }: { filledCategories: readonly Pr
       <div className="container flex flex-col gap-6 px-4 py-10 md:flex-row md:items-start md:justify-between md:px-6">
         <div className="space-y-1">
           <p className="font-heading text-lg font-semibold">{siteName}</p>
-          <p className="text-muted-foreground">{businessInfo.address.full}</p>
-          <p className="text-muted-foreground">Otevřeno {getShortOpeningHours()}</p>
+          <p className="text-muted-foreground">{galleryAddress.full}</p>
+          <p className="text-muted-foreground">{openHours ? `Otevřeno ${openHours}` : "Teď máme zavřeno"}</p>
           <p>
             <a
-              href={businessInfo.phone.href}
-              className="inline-block py-2 font-medium underline underline-offset-4">{businessInfo.phone.display}</a>
+              href={info.phone.href}
+              className="inline-block py-2 font-medium underline underline-offset-4">{info.phone.display}</a>
           </p>
         </div>
         <nav aria-label="Patička">

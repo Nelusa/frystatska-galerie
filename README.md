@@ -19,14 +19,15 @@ zavolá a přijde se podívat.
 - Katalog podle druhu s detailem díla, fotkami ve velkém a podobnými díly
 - Oblíbená díla uložená v prohlížeči, bez přihlášení a bez účtu
 - Fotky z galerie, kontakt, mapa a otevírací doba
-- Obsah děl se mění v Sanity Studiu, web změnu ukáže zhruba do minuty
+- Díla, ceny, otevírací doba, oznámení a úvodní texty se mění ve správě, kterou zvládne
+  i člověk bez znalosti počítačů na telefonu. Web změnu ukáže hned
 
 ## Z čeho je
 
 | Část | Technologie |
 | --- | --- |
 | Web | Next.js (App Router), React, TypeScript, Tailwind CSS, shadcn/ui |
-| Obsah | Sanity, formuláře jsou ve složce `studio` |
+| Obsah | Sanity, zjednodušená správa je ve složce `studio` |
 | Hosting | Vercel, změna na `main` jde rovnou na web |
 | Testy | Node test runner, kontrola běží u každého pull requestu |
 
@@ -50,8 +51,8 @@ Všechny kontroly najednou, tedy typy, pravidla kódu, testy a sestavení:
 npm run verify
 ```
 
-Studio se spouští zvlášť ve složce `studio` přes `npm ci` a `npm run dev`. Pozor, pracuje
-s ostrým obsahem: co se v něm publikuje, objeví se na webu.
+Správa se spouští i nasazuje zvlášť, postup je v [`studio/README.md`](studio/README.md). Pozor,
+pracuje s ostrým obsahem: co se v ní uloží, objeví se na webu.
 
 ## Kde co najít
 
@@ -59,8 +60,8 @@ s ostrým obsahem: co se v něm publikuje, objeví se na webu.
 | --- | --- |
 | `src/app` | Stránky |
 | `src/components` | Části stránek |
-| `src/config` | Kontakt, otevírací doba a texty kategorií |
-| `src/lib` | Čtení obsahu ze Sanity a oblíbené |
-| `studio` | Formuláře pro správu obsahu |
+| `src/config` | Adresa galerie a texty kategorií |
+| `src/lib` | Čtení obsahu ze Sanity, otevírací doba, kontakt a oblíbené |
+| `studio` | Správa obsahu, [popis a nasazení](studio/README.md) |
 | `scripts` | Hromadný import děl, návod je v [`scripts/README.md`](scripts/README.md) |
-| `docs` | [Návrh správy pro maminku](docs/ADMIN_NAVRH.md) |
+| `docs` | [Návod ke správě](docs/SPRAVA_NAVOD.md) a [původní návrh](docs/ADMIN_NAVRH.md) |

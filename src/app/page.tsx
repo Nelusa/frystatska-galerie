@@ -1,14 +1,14 @@
-import { PortableText } from "@portabletext/react"
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 
 import { ProductCard } from "@/components/products/ProductCard"
-import { businessInfo, openingHours } from "@/config/businessInfo"
+import { galleryAddress } from "@/config/businessInfo"
 import { categories } from "@/config/categories"
-import { contentLink } from "@/lib/contentLinks"
-import { getCategoryUrl, getFeaturedArtworks, getFilledCategories, getHomepageContent, urlFor } from "@/lib/sanity"
+import { getCategoryUrl, getFeaturedArtworks, getFilledCategories, getGalleryInfo, getHomepageContent, urlFor } from "@/lib/sanity"
 import { hasSanityImage } from "@/lib/sanityImage"
+
+import { homepageDefaults } from "../../studio/websiteDefaults"
 
 import type { Metadata } from "next"
 
@@ -22,14 +22,11 @@ const categoryPhotos = {
 export const metadata: Metadata = { alternates: { canonical: "/" } }
 
 export default async function Home() {
-  const [featured, content, filledCategories] = await Promise.all([
-    getFeaturedArtworks(), getHomepageContent(), getFilledCategories(),
+  const [featured, content, filledCategories, { openingHours, phone }] = await Promise.all([
+    getFeaturedArtworks(), getHomepageContent(), getFilledCategories(), getGalleryInfo(),
   ])
   const aboutImage = content?.aboutSection?.image
-  const visitButtons = content?.ctaSection?.buttons ?? [
-    { text: "Kontakt a cesta k nám", link: "/contact", style: "primary" },
-    { text: "Procházet galerii", link: "/artworks", style: "secondary" },
-  ]
+  const aboutText = content?.aboutSection?.text || homepageDefaults.aboutSection.text
 
   return (
     <div className="gallery-home">
@@ -38,20 +35,20 @@ export default async function Home() {
         aria-labelledby="gallery-title">
         <div className="gh-hero-copy">
           <p className="gh-label"><span /> Galerie v Karviné-Fryštátě</p>
-          <h1 id="gallery-title">{content?.hero?.title || "Fryštátská galerie"}</h1>
-          <p className="gh-intro">{content?.hero?.subtitle || "Obrazy, keramika a sklo v srdci Fryštátu. Zastavte se u nás a prohlédněte si, co právě máme v galerii."}</p>
+          <h1 id="gallery-title">{content?.hero?.title || homepageDefaults.hero.title}</h1>
+          <p className="gh-intro">{content?.hero?.subtitle || homepageDefaults.hero.subtitle}</p>
           <div className="gh-actions">
             <Link
               className="gh-button"
-              href={contentLink(content?.hero?.primaryButton?.link, "#kolekce")}>
-              {content?.hero?.primaryButton?.text || "Prohlédnout kolekce"}<ArrowDown
+              href="#kolekce">
+              Prohlédnout kolekce<ArrowDown
                 aria-hidden="true"
                 size={17} />
             </Link>
             <Link
               className="gh-link"
-              href={contentLink(content?.hero?.secondaryButton?.link, "/contact")}>
-              {content?.hero?.secondaryButton?.text || "Naplánovat návštěvu"}<ArrowUpRight
+              href="/contact">
+              Naplánovat návštěvu<ArrowUpRight
                 aria-hidden="true"
                 size={16} />
             </Link>
@@ -66,7 +63,7 @@ export default async function Home() {
               priority
               sizes="(max-width: 760px) 94vw, 52vw" />
           </div>
-          <figcaption><span>Uvnitř galerie</span><span>{businessInfo.address.street} · Karviná</span></figcaption>
+          <figcaption><span>Uvnitř galerie</span><span>{galleryAddress.street} · Karviná</span></figcaption>
         </figure>
       </section>
 
@@ -137,36 +134,22 @@ export default async function Home() {
           <div className="gh-story-image">
             <Image
               src={hasSanityImage(aboutImage) ? urlFor(aboutImage).width(1200).height(1200).fit("crop").url() : "/gallery/gallery-3.jpg"}
-              alt={aboutImage?.alt || "Police s keramikou a obrazy ve Fryštátské galerii"}
+              alt={hasSanityImage(aboutImage) ? "Fryštátská galerie" : "Police s keramikou a obrazy ve Fryštátské galerii"}
               fill
               sizes="(max-width: 760px) 94vw, 44vw"
             />
           </div>
           <div className="gh-story-copy">
             <p className="gh-label"><span /> O galerii</p>
-            <h2 id="story-title">{content?.aboutSection?.title || "Umění s tradicí"}</h2>
+            <h2 id="story-title">{content?.aboutSection?.title || homepageDefaults.aboutSection.title}</h2>
             <div className="gh-prose">
-              {content?.aboutSection?.content?.length ? (
-                <PortableText
-                  value={content.aboutSection.content}
-                  components={{
-                    marks: {
-                      link: ({ value, children }) => <a href={contentLink(value?.href, "/about")}>{children}</a>,
-                    },
-                  }}
-                />
-              ) : (
-                <>
-                  <p>Fryštátská galerie je místem, kde se setkává tradiční řemeslo s moderním uměním. Již více než 15 let přinášíme našim zákazníkům jedinečné umělecké zážitky.</p>
-                  <p>Spolupracujeme s místními umělci, abychom vám mohli nabídnout tu nejširší paletu uměleckých děl a řemeslných výrobků nejvyšší kvality.</p>
-                </>
-              )}
+              {aboutText.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph.trim()}</p>)}
             </div>
             <div className="gh-actions">
               <Link
                 className="gh-link"
-                href={contentLink(content?.aboutSection?.button?.link, "/about")}>
-                {content?.aboutSection?.button?.text || "Více o nás"}<ArrowRight
+                href="/about">
+                Více o nás<ArrowRight
                   aria-hidden="true"
                   size={16} />
               </Link>
@@ -186,19 +169,23 @@ export default async function Home() {
         <div className="gh-wrap gh-visit-grid">
           <div>
             <p className="gh-label"><span /> Fryštátská 57 · Karviná</p>
-            <h2 id="visit-title">{content?.ctaSection?.title || "Navštivte nás"}</h2>
+            <h2 id="visit-title">{content?.ctaSection?.title || homepageDefaults.ctaSection.title}</h2>
             {content?.ctaSection?.description && <p className="gh-intro">{content.ctaSection.description}</p>}
             <div className="gh-actions">
-              {visitButtons.map((button, index) => (
-                <Link
-                  key={index}
-                  href={contentLink(button.link, "/contact")}
-                  className={button.style === "primary" ? "gh-button" : "gh-link"}>
-                  {button.text}<ArrowUpRight
-                    aria-hidden="true"
-                    size={16} />
-                </Link>
-              ))}
+              <Link
+                href="/contact"
+                className="gh-button">
+                Kontakt a cesta k nám<ArrowUpRight
+                  aria-hidden="true"
+                  size={16} />
+              </Link>
+              <Link
+                href="/artworks"
+                className="gh-link">
+                Procházet galerii<ArrowUpRight
+                  aria-hidden="true"
+                  size={16} />
+              </Link>
             </div>
           </div>
           <div className="gh-hours">
@@ -208,7 +195,7 @@ export default async function Home() {
                 <div key={label}><dt>{label}</dt><dd>{hours}</dd></div>
               ))}
             </dl>
-            <a href={businessInfo.phone.href}>{businessInfo.phone.display}</a>
+            <a href={phone.href}>{phone.display}</a>
           </div>
         </div>
       </section>

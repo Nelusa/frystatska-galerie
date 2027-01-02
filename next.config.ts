@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // A short address for the admin. Temporary, so browsers keep asking and it can move later.
+  redirects: async () => [
+    { source: "/sprava", destination: "https://frystatska-galerie.sanity.studio", permanent: false },
+  ],
   rewrites: async () => {
     return {
       beforeFiles: [
