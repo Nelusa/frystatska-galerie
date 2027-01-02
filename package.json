@@ -11,6 +11,7 @@
     "import:sanity": "tsx scripts/import-to-sanity.ts",
     "import:sanity:clean": "tsx scripts/import-to-sanity.ts --clean",
     "import:sanity:update": "tsx scripts/import-to-sanity.ts --update",
+    "straighten:paintings": "tsx scripts/straighten-paintings.ts",
     "test": "TSX_TSCONFIG_PATH=tests/tsconfig.json node --import tsx --test tests/*.test.tsx",
     "typecheck": "tsc --noEmit",
     "verify": "npm run typecheck && npm run lint && npm test && npm run build"

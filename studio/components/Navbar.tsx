@@ -4,6 +4,8 @@ import { useRouter } from "sanity/router"
 
 import { websiteUrl } from "../website"
 
+const logo = new URL("../theme/logo.svg", import.meta.url).href
+
 /** The way back to the menu, to the website and out. Search, releases and tools stay out of sight. */
 export function Navbar() {
   const router = useRouter()
@@ -15,7 +17,9 @@ export function Navbar() {
         type="button"
         className="gallery-name"
         onClick={() => router.navigateUrl({ path: "/structure" })}>
-        Fryštátská galerie
+        <img
+          src={logo}
+          alt="Fryštátská galerie, zpátky do menu" />
       </button>
       <a
         className="gallery-link"

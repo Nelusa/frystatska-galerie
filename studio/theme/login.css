@@ -38,23 +38,21 @@
   display: none;
 }
 
-/* "Správa galerie" as the small line above the heading on the website */
-:root:has([href*="/auth/login/"]) [data-ui="Flex"]:has(> div > .gallery-icon) {
-  gap: .7rem;
-}
+/* The logo of the gallery stands for the name of the Studio. */
 :root:has([href*="/auth/login/"]) div:has(> .gallery-icon) {
-  width: 1.5rem;
-  height: 1px;
-  background: var(--gallery-ink);
+  width: 9.5rem;
+  height: 4.2rem;
+  background: url("./logo.svg") left center / contain no-repeat;
 }
 :root:has([href*="/auth/login/"]) .gallery-icon {
   display: none;
 }
-:root:has([href*="/auth/login/"]) div:has(> .gallery-icon) + * [data-ui="Text"] {
-  color: var(--gallery-ink);
-  font: 600 .75rem/1.4 var(--gallery-sans);
-  letter-spacing: .17em;
-  text-transform: uppercase;
+:root:has([href*="/auth/login/"]) div:has(> .gallery-icon) + * {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
 }
 /* The Studio cuts the space above and below its texts, Czech accents need it. */
 :root:has([href*="/auth/login/"]) [data-ui="Container"] :is([data-ui="Text"], h2):not(a *) {

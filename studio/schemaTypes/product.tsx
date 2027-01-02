@@ -1,6 +1,7 @@
 import { defineField, defineType } from "sanity"
 
 import { DocumentInput } from "../components/DocumentInput"
+import { PhotoInput } from "../components/PhotoInput"
 import { RowPhoto } from "../components/RowPhoto"
 import { StatusInput } from "../components/StatusInput"
 import { productSlug } from "./productSlug"
@@ -47,7 +48,7 @@ export const productKinds: ProductKind[] = [
   },
   {
     name: "gifts",
-    listTitle: "Dárkové předměty",
+    listTitle: "Dárky",
     title: "Dárek",
     artistTitle: "Kdo ho vyrobil",
     subcategories: [["sety", "Sety"], ["sperkovnice", "Šperkovnice"], ["doplnky", "Doplňky"], decorations, ["pribory", "Příbory"], ["papirnictvi", "Papírnictví"]],
@@ -84,6 +85,8 @@ const defineProduct = ({ name, title, artistTitle, subcategories, extraFields = 
       description: "Na telefonu ji můžeš rovnou vyfotit.",
       type: "image",
       options: { hotspot: true },
+      // Only a painting has a frame to straighten it by.
+      ...(name === "artwork" && { components: { input: PhotoInput } }),
       validation: Rule => Rule.custom(value => value?.asset?._ref ? true : "Přidej fotku a počkej, než se nahraje."),
     }),
     defineField({
@@ -145,6 +148,12 @@ const defineProduct = ({ name, title, artistTitle, subcategories, extraFields = 
     }),
 
     // Filled in without asking: the website needs them, the person in the gallery doesn't.
+    ...(name === "artwork" ? [
+      // The photo as it was taken, the corners of the frame on it and which photo was made from them.
+      defineField({ name: "originalPhoto", type: "image", hidden: true }),
+      defineField({ name: "photoCorners", type: "array", of: [{ type: "number" }], hidden: true }),
+      defineField({ name: "straightenedPhoto", type: "string", hidden: true }),
+    ] : []),
     defineField({ name: "published", type: "boolean", initialValue: true, hidden: true }),
     defineField({ name: "slug", type: "slug", hidden: true, options: { source: "title", slugify: productSlug } }),
   ],

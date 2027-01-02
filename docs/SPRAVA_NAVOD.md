@@ -18,11 +18,22 @@ Když se prodej zruší, stejně ho vrátíš zpátky na **V nabídce**. Všechn
 ## Mám nové dílo
 
 1. Vyber, co to je, třeba **Keramika**, a nahoře ťukni na **+ Přidat**.
-2. **Přidat fotku.** Na telefonu ji můžeš rovnou vyfotit.
+2. **Přidat fotku.** Na telefonu ji můžeš rovnou vyfotit. U obrazu se pak samo otevře srovnání, viz níž.
 3. Napiš název a cenu. Bez ceny se na webu ukáže „Cena na dotaz“.
 4. **Uložit na web.**
 
 Autor a rozměry se hodí, ale nemusí tam být. V části „Další podrobnosti“ nemusíš vyplňovat nic.
+
+## Srovnat fotku obrazu
+
+Obraz se skoro nikdy nevyfotí úplně rovně. Správa ho narovná a odřízne zeď kolem rámu.
+
+1. Po přidání fotky se srovnání otevře samo. U starší fotky ťukni na **Srovnat obraz podle rámu**.
+2. Podívej se, jestli čtyři rohy sedí na rozích rámu. Když ne, přetáhni je prstem. Lupa ukáže, kam míříš.
+3. **Srovnat** a pak **Použít**.
+4. **Uložit na web.**
+
+Na fotce musí být celý rám i s kouskem zdi kolem. Původní fotka se neztratí, vrátíš ji přes **Vrátit původní fotku**.
 
 ## Máme zavřeno
 
