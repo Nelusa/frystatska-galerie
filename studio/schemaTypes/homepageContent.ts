@@ -1,6 +1,7 @@
 import { defineField, defineType } from "sanity"
 
 import { homepageDefaults } from "../websiteDefaults"
+import { hotspot } from "./hotspot"
 
 /** Only what the website really shows. A field that changes nothing would only confuse. */
 export const homepageContent = defineType({
@@ -36,7 +37,7 @@ export const homepageContent = defineType({
           title: "Fotka",
           description: "Když žádnou nevybereš, zůstane ta, která tam je.",
           type: "image",
-          options: { hotspot: true },
+          options: { hotspot },
         }),
       ],
     }),
