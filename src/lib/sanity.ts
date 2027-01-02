@@ -60,7 +60,7 @@ const productFields = `
   occasions,
   collection,
   // The Studio keeps the photo as it was taken next to the straightened one.
-  "isStraightened": defined(originalPhoto.asset),
+  "isStraightened": straightenedPhoto == image.asset._ref,
   ${categorySelect}
 `
 

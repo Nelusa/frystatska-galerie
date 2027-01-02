@@ -13,7 +13,7 @@ const photos: Record<string, string> = {
 const pages = [
   { id: "sold", title: "Prodaná díla" },
   { id: "galleryInfo", title: "Otevírací doba a kontakt" },
-  { id: "homepageContent", title: "Úvodní stránka" },
+  { id: "homepageContent", title: "Texty na webu" },
 ]
 
 /** The first screen: the same four photos as on the website, then the rest as plain rows. */

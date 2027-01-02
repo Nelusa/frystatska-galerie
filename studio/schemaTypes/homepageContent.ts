@@ -2,16 +2,16 @@ import { defineField, defineType } from "sanity"
 
 import { homepageDefaults } from "../websiteDefaults"
 
-/** Only what the home page really shows. A field that changes nothing would only confuse. */
+/** Only what the website really shows. A field that changes nothing would only confuse. */
 export const homepageContent = defineType({
   name: "homepageContent",
-  title: "Úvodní stránka",
+  title: "Texty na webu",
   type: "document",
   initialValue: homepageDefaults,
   fields: [
     defineField({
       name: "hero",
-      title: "Nahoře",
+      title: "Úvodní stránka nahoře",
       type: "object",
       fields: [
         defineField({ name: "title", title: "Velký nadpis", type: "string" }),
@@ -20,7 +20,7 @@ export const homepageContent = defineType({
     }),
     defineField({
       name: "aboutSection",
-      title: "Uprostřed, část O galerii",
+      title: "Stránka O nás",
       type: "object",
       fields: [
         defineField({ name: "title", title: "Nadpis", type: "string" }),
@@ -42,7 +42,7 @@ export const homepageContent = defineType({
     }),
     defineField({
       name: "ctaSection",
-      title: "Dole u otevírací doby",
+      title: "Úvodní stránka dole u otevírací doby",
       type: "object",
       fields: [
         defineField({ name: "title", title: "Nadpis", type: "string" }),
@@ -50,5 +50,5 @@ export const homepageContent = defineType({
       ],
     }),
   ],
-  preview: { prepare: () => ({ title: "Úvodní stránka" }) },
+  preview: { prepare: () => ({ title: "Texty na webu" }) },
 })

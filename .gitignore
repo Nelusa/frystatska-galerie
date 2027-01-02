@@ -44,3 +44,6 @@ next-env.d.ts
 # import scripts data
 scripts/data.json
 scripts/backup-*.json
+
+# results of scripts/straighten-paintings.ts
+/scripts/straightened/
