@@ -15,6 +15,7 @@ import { PieceDetail } from "../src/components/pieces/PieceDetail"
 import { PieceGrid } from "../src/components/pieces/PieceGrid"
 import { PieceListPage } from "../src/components/pieces/PieceListPage"
 import { ContactActions, GalleryInfoProvider } from "../src/components/shared"
+import { getBusinessData } from "../src/lib/businessData"
 import { matchFavorites, parseFavorites } from "../src/lib/favoritesStorage"
 import { getOpenHours, isNoticeOver, parseGalleryInfo } from "../src/lib/galleryInfo"
 import { getCategoryMetadata, getProductMetadata } from "../src/lib/metadata"
@@ -237,4 +238,13 @@ test("favourites show the current price, and pieces that are gone separately", (
   const now = { ...item, id: item._id, price: 1200, inStock: false }
   assert.deepEqual(matchFavorites(saved, [now]), { current: [now], missing: [gone] })
   assert.equal(saved[0].price, 999)
+})
+test("search engines get the opening hours as times and no closed days", () => {
+  const data = getBusinessData(parseGalleryInfo({ weekdays: "9–12, 13:00 - 16:30", saturday: "po domluvě", phone: "605 416 666" }))
+  assert.equal(data.telephone, "+420605416666")
+  assert.ok(!("email" in data))
+  assert.deepEqual(data.openingHoursSpecification.map(({ dayOfWeek, opens, closes }) => [dayOfWeek.length, opens, closes]), [
+    [5, "09:00", "12:00"],
+    [5, "13:00", "16:30"],
+  ])
 })

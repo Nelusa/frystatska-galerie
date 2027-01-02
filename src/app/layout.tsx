@@ -11,6 +11,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteNotice } from "@/components/layout/SiteNotice";
 import { GalleryInfoProvider } from "@/components/shared";
 import { siteName, siteUrl } from "@/config/site";
+import { getBusinessData } from "@/lib/businessData";
 import { getOpenHours, isNoticeOver } from "@/lib/galleryInfo";
 import { getGalleryInfo } from "@/lib/sanity";
 
@@ -61,6 +62,10 @@ export default async function RootLayout({ children }: RootLayoutProps) {
           </PageContent>
           <SiteFooter info={info} />
         </div>
+        <script
+          type="application/ld+json"
+          // Texts from the Studio must not be able to close the script.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(getBusinessData(info)).replace(/</g, "\\u003c") }} />
       </body>
     </html>
   );
