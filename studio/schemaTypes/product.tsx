@@ -4,6 +4,7 @@ import { DocumentInput } from "../components/DocumentInput"
 import { PhotoInput } from "../components/PhotoInput"
 import { RowPhoto } from "../components/RowPhoto"
 import { StatusInput } from "../components/StatusInput"
+import { hotspot } from "./hotspot"
 import { productSlug } from "./productSlug"
 
 import type { FieldDefinition } from "sanity"
@@ -84,7 +85,7 @@ const defineProduct = ({ name, title, artistTitle, subcategories, extraFields = 
       title: "Fotka",
       description: "Na telefonu ji můžeš rovnou vyfotit.",
       type: "image",
-      options: { hotspot: true },
+      options: { hotspot },
       // Only a painting has a frame to straighten it by.
       ...(name === "artwork" && { components: { input: PhotoInput } }),
       validation: Rule => Rule.custom(value => value?.asset?._ref ? true : "Přidej fotku a počkej, než se nahraje."),
@@ -120,7 +121,7 @@ const defineProduct = ({ name, title, artistTitle, subcategories, extraFields = 
       type: "array",
       fieldset: "more",
       options: { layout: "grid" },
-      of: [{ type: "image", options: { hotspot: true } }],
+      of: [{ type: "image", options: { hotspot } }],
     }),
     defineField({
       name: "subcategory",
